@@ -1,0 +1,20 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npm ci
+    build:
+      commands:
+        - npm run test
+        - npm run build
+  artifacts:
+    baseDirectory: dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
+# Environment variables to configure in AWS Amplify Console -> Hosting -> Environment variables:
+#   VITE_API_URL = https://<api-id>.execute-api.ap-south-1.amazonaws.com/prod
+#   (Optional) Leave VITE_API_URL unset to deploy in pure offline Demo Mode.

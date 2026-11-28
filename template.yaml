@@ -1,0 +1,270 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  RupeePilot — Serverless AWS Backend (HTTP API + Node.js 20 ESM Lambdas + DynamoDB On-Demand + Amazon Bedrock Converse).
+  Deploy with: sam build && sam deploy --guided
+
+Parameters:
+  AwsRegion:
+    Type: String
+    Default: ap-south-1
+    Description: AWS region for Bedrock model ARN and deployment (default ap-south-1).
+  BedrockModelId:
+    Type: String
+    Default: anthropic.claude-3-haiku-20240307-v1:0
+    Description: Amazon Bedrock foundation model ID invoked via Converse API.
+  AmplifyOrigin:
+    Type: String
+    Default: https://main.example.amplifyapp.com
+    Description: Deployed AWS Amplify frontend origin for CORS allowlist.
+  BudgetAlertEmail:
+    Type: String
+    Default: student@example.com
+    Description: Email address for the ₹500 (~$6 USD) AWS Budgets spend alert.
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Architectures:
+      - arm64
+    MemorySize: 256
+    Timeout: 10
+    ReservedConcurrentExecutions: 5
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref FinCopilotTable
+        NODE_OPTIONS: --enable-source-maps
+
+Resources:
+  # Single-table DynamoDB (On-Demand billing — zero idle cost)
+  FinCopilotTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: FinCopilot
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+
+  # HTTP API Gateway (cheaper & lower latency than REST API) with throttling + CORS
+  FinCopilotHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: prod
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref AmplifyOrigin
+          - http://localhost:5173
+          - http://localhost:3000
+        AllowHeaders:
+          - Content-Type
+          - Authorization
+        AllowMethods:
+          - GET
+          - PUT
+          - POST
+          - OPTIONS
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+
+  # GET /personas
+  GetPersonasFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: backend/src/handlers/getPersonas.handler
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref FinCopilotTable
+      Events:
+        GetPersonas:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FinCopilotHttpApi
+            Path: /personas
+            Method: GET
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Format: esm
+        OutExtension:
+          - .js=.mjs
+        Target: es2022
+        Minify: true
+        EntryPoints:
+          - backend/src/handlers/getPersonas.mjs
+
+  # GET /personas/{id}
+  GetPersonaByIdFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: backend/src/handlers/getPersonaById.handler
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref FinCopilotTable
+      Events:
+        GetPersonaById:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FinCopilotHttpApi
+            Path: /personas/{id}
+            Method: GET
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Format: esm
+        OutExtension:
+          - .js=.mjs
+        Target: es2022
+        Minify: true
+        EntryPoints:
+          - backend/src/handlers/getPersonaById.mjs
+
+  # PUT /personas/{id}/income
+  UpdateIncomeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: backend/src/handlers/updateIncome.handler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:UpdateItem
+              Resource: !GetAtt FinCopilotTable.Arn
+      Events:
+        UpdateIncome:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FinCopilotHttpApi
+            Path: /personas/{id}/income
+            Method: PUT
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Format: esm
+        OutExtension:
+          - .js=.mjs
+        Target: es2022
+        Minify: true
+        EntryPoints:
+          - backend/src/handlers/updateIncome.mjs
+
+  # POST /personas/{id}/expenses
+  AddExpenseFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: backend/src/handlers/addExpense.handler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+                - dynamodb:UpdateItem
+              Resource: !GetAtt FinCopilotTable.Arn
+      Events:
+        AddExpense:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FinCopilotHttpApi
+            Path: /personas/{id}/expenses
+            Method: POST
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Format: esm
+        OutExtension:
+          - .js=.mjs
+        Target: es2022
+        Minify: true
+        EntryPoints:
+          - backend/src/handlers/addExpense.mjs
+
+  # POST /copilot — Grounded AI Explainer via Amazon Bedrock Converse API
+  # Bundles src/engine/finance.js and src/copilot/* directly (zero copy-paste).
+  CopilotFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: backend/src/handlers/copilot.handler
+      Timeout: 10
+      Environment:
+        Variables:
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          BEDROCK_REGION: !Ref AwsRegion
+      Policies:
+        - Statement:
+            - Sid: BedrockConverseScopedModel
+              Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource: !Sub arn:aws:bedrock:${AwsRegion}::foundation-model/${BedrockModelId}
+      Events:
+        AskCopilot:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FinCopilotHttpApi
+            Path: /copilot
+            Method: POST
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Format: esm
+        OutExtension:
+          - .js=.mjs
+        Target: es2022
+        Minify: true
+        EntryPoints:
+          - backend/src/handlers/copilot.mjs
+
+  # Cost Guardrail: AWS Budgets alert at ~₹500 ($6 USD)
+  MonthlySpendBudget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: RupeePilot-500-INR-Guardrail
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: 6
+          Unit: USD
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 80
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref BudgetAlertEmail
+        - Notification:
+            NotificationType: FORECASTED
+            ComparisonOperator: GREATER_THAN
+            Threshold: 100
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref BudgetAlertEmail
+
+Outputs:
+  ApiBaseUrl:
+    Description: Base URL for the RupeePilot HTTP API (set as VITE_API_URL in Amplify)
+    Value: !Sub https://${FinCopilotHttpApi}.execute-api.${AWS::Region}.amazonaws.com/prod
+  TableName:
+    Description: DynamoDB Single Table Name
+    Value: !Ref FinCopilotTable
+  CopilotFunctionArn:
+    Description: Co-Pilot Lambda ARN
+    Value: !GetAtt CopilotFunction.Arn
