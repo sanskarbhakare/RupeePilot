@@ -8,11 +8,12 @@ import {
   CartesianGrid,
   Tooltip,
 } from 'recharts';
-import { ShieldAlert, ShieldCheck, Info } from 'lucide-react';
+import { ShieldAlert, ShieldCheck, ChevronDown, ChevronUp } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { INVESTMENT_BUCKETS, RISK_ALLOCATIONS } from '../data/personas.js';
 import { formatINR, formatINRCompact, sipProjectionTable } from '../engine/finance.js';
 import { InvestmentDatabasePanel } from './InvestmentDatabasePanel';
+import { InfoTip } from './InfoTip';
 
 const RISK_OPTIONS: Array<'Conservative' | 'Balanced' | 'Growth'> = [
   'Conservative',
@@ -68,6 +69,11 @@ export function InvestmentsScreen() {
   const [annualReturn, setAnnualReturn] = useState<number>(riskConfig.expectedReturn);
   const [editingEf, setEditingEf] = useState(false);
   const [efDraft, setEfDraft] = useState(String(persona.emergencyFundSaved));
+  const [expandedBuckets, setExpandedBuckets] = useState<Record<string, boolean>>({});
+
+  const toggleBucketDetails = (id: string) => {
+    setExpandedBuckets((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   useEffect(() => {
     setSipMonthly(Math.max(500, Math.round(allocations.invest / 100) * 100));
@@ -102,24 +108,27 @@ export function InvestmentsScreen() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-7">
       {/* Header & Risk Selector */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <div className="text-xs text-[#8B95A5]">
-            {persona.name} · Monthly Save & Invest Budget {formatINR(allocations.invest)}
+            {persona.name} · {formatINR(allocations.invest)}/mo Budget
           </div>
-          <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-white">
-            Where to Save & Invest
-          </h1>
-          <p className="mt-1 text-sm text-[#8B95A5]">
-            Simple Indian savings and investment categories matched to your comfort level — no brand names.
-          </p>
+          <div className="mt-1 flex items-center gap-2">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+              Save &amp; Invest
+            </h1>
+            <InfoTip
+              label="Save and invest info"
+              text="Indian savings categories matched to your comfort level."
+            />
+          </div>
         </div>
 
         {/* Risk Profile Selector */}
         <div className="flex flex-col items-start lg:items-end gap-1.5">
-          <span className="text-xs text-[#8B95A5]">Choose Your Comfort Level</span>
+          <span className="text-xs text-[#8B95A5]">Comfort Level</span>
           <div
             role="group"
             aria-label="Risk Profile Selector"
@@ -132,7 +141,7 @@ export function InvestmentsScreen() {
                   key={opt}
                   type="button"
                   onClick={() => updateRiskProfile(opt)}
-                  className={`px-4 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`rp-btn px-4 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'bg-[#00D084] text-[#07140E]'
                       : 'text-[#9AA5B4] hover:text-white'
@@ -146,35 +155,26 @@ export function InvestmentsScreen() {
         </div>
       </div>
 
-      {/* Prominent Educational Disclaimer */}
-      <div className="bg-[#121517] border border-white/[0.1] rounded-xl px-5 py-3.5 flex items-start gap-3 text-xs sm:text-sm text-[#C2CBD6]">
-        <Info className="w-4 h-4 text-[#00D084] shrink-0 mt-0.5" />
-        <span>
-          <strong className="text-white">For learning only — not SEBI-registered investment advice.</strong>{' '}
-          Includes your {persona.name} investment options database (official Govt/RBI rates + general fund categories) for educational comparison. Always read current scheme documents before investing.
-        </span>
+      {/* Grounding + Educational Notice (one line) */}
+      <div className="bg-[#121517] border border-white/[0.1] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#9AA5B4]">
+        <span className="text-[#C2CBD6]">Numbers calculated in code, not by AI.</span>
+        <span>Educational guidance, not investment advice.</span>
       </div>
 
       {/* Emergency Fund Progress Section */}
-      <div className="bg-[#121517] border border-white/[0.08] rounded-xl p-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
+      <div className="rp-card bg-[#121517] border border-white/[0.08] rounded-xl p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
             {emergencyFundStatus.isMet ? (
-              <ShieldCheck className="w-5 h-5 text-[#00D084] shrink-0 mt-0.5" />
+              <ShieldCheck className="w-5 h-5 text-[#00D084] shrink-0" />
             ) : (
-              <ShieldAlert className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+              <ShieldAlert className="w-5 h-5 text-amber-400 shrink-0" />
             )}
-            <div>
-              <h2 className="text-base font-semibold text-white">
-                Emergency Cash Goal (6 Months of Needs)
-              </h2>
-              <p className="text-xs text-[#8B95A5] mt-0.5">
-                Safe backup target: {formatINR(emergencyFundStatus.monthlyNeeds)} × 6 months ={' '}
-                <span className="font-mono tabular-nums text-[#E6ECF2]">
-                  {formatINR(emergencyFundStatus.target)}
-                </span>
-              </p>
-            </div>
+            <h2 className="text-base font-semibold text-white">Emergency Fund</h2>
+            <InfoTip
+              label="Emergency fund target info"
+              text={`6 months of needs (${formatINR(emergencyFundStatus.monthlyNeeds)} × 6 = ${formatINR(emergencyFundStatus.target)}).`}
+            />
           </div>
 
           <div className="flex items-center gap-3">
@@ -186,13 +186,14 @@ export function InvestmentsScreen() {
                   step={5000}
                   value={efDraft}
                   onChange={(e) => setEfDraft(e.target.value)}
+                  aria-label="Saved emergency cash"
                   className="w-32 px-2.5 py-1.5 text-xs font-mono tabular-nums bg-[#0B0D11] border border-[#00D084] rounded-md text-white focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="px-3 py-1.5 text-xs font-semibold text-[#07140E] bg-[#00D084] rounded-md cursor-pointer"
+                  className="rp-btn px-3 py-1.5 text-xs font-semibold text-[#07140E] bg-[#00D084] rounded-md cursor-pointer"
                 >
-                  Save
+                  Save Cash
                 </button>
                 <button
                   type="button"
@@ -206,9 +207,9 @@ export function InvestmentsScreen() {
               <button
                 type="button"
                 onClick={() => setEditingEf(true)}
-                className="px-3 py-1.5 text-xs font-medium text-[#D8DEE6] bg-[#1A1F24] hover:bg-[#232A31] rounded-lg cursor-pointer"
+                className="rp-btn px-3 py-1.5 text-xs font-medium text-[#D8DEE6] bg-[#1A1F24] hover:bg-[#232A31] rounded-lg cursor-pointer"
               >
-                Edit Saved Cash
+                Edit Cash
               </button>
             )}
             <button
@@ -223,34 +224,34 @@ export function InvestmentsScreen() {
 
         <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <div className="text-xs text-[#8B95A5]">Saved Right Now</div>
-            <div className="mt-1 font-mono tabular-nums text-2xl font-bold text-white">
+            <div className="font-mono tabular-nums text-2xl font-bold text-white">
               {formatINR(emergencyFundStatus.saved)}
             </div>
+            <div className="mt-0.5 text-xs text-[#8B95A5]">Saved</div>
           </div>
           <div>
-            <div className="text-xs text-[#8B95A5]">Months Covered</div>
-            <div className="mt-1 font-mono tabular-nums text-2xl font-bold text-[#00D084]">
-              {emergencyFundStatus.monthsCovered}{' '}
-              <span className="text-sm font-sans font-normal text-[#8B95A5]">/ 6.0 months</span>
+            <div className="font-mono tabular-nums text-2xl font-bold text-[#00D084]">
+              {emergencyFundStatus.monthsCovered} mos
             </div>
+            <div className="mt-0.5 text-xs text-[#8B95A5]">Covered (of 6)</div>
           </div>
           <div>
-            <div className="text-xs text-[#8B95A5]">Still Needed</div>
-            <div className="mt-1 font-mono tabular-nums text-2xl font-bold text-white">
-              {emergencyFundStatus.shortfall > 0 ? formatINR(emergencyFundStatus.shortfall) : 'Goal Reached'}
+            <div className="font-mono tabular-nums text-2xl font-bold text-white">
+              {emergencyFundStatus.shortfall > 0 ? formatINR(emergencyFundStatus.shortfall) : 'Target Met'}
             </div>
+            <div className="mt-0.5 text-xs text-[#8B95A5]">Shortfall</div>
           </div>
         </div>
 
+        {/* Single-label progress bar */}
         <div className="mt-4">
-          <div className="flex justify-between text-xs text-[#8B95A5] mb-1.5">
-            <span>Progress toward 6 months</span>
-            <span className="font-mono tabular-nums text-white">{emergencyFundStatus.progressPct}%</span>
+          <div className="text-xs text-[#9AA5B4] mb-1.5 font-mono tabular-nums">
+            {formatINR(emergencyFundStatus.saved)} / {formatINR(emergencyFundStatus.target)} ·{' '}
+            {emergencyFundStatus.progressPct}%
           </div>
           <div className="h-2.5 w-full bg-[#0B0D11] rounded-full overflow-hidden">
             <div
-              className={`h-full rounded-full transition-all duration-200 ${
+              className={`rp-progress-fill h-full rounded-full ${
                 emergencyFundStatus.isMet ? 'bg-[#00D084]' : 'bg-amber-400'
               }`}
               style={{ width: `${emergencyFundStatus.progressPct}%` }}
@@ -261,56 +262,72 @@ export function InvestmentsScreen() {
 
       {/* Category-Only Asset Bucket Cards */}
       <div>
-        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-4">
-          <h2 className="text-lg font-semibold text-white">
-            Suggested {riskConfig.label} Split
-          </h2>
-          <p className="text-xs text-[#8B95A5]">{riskConfig.summary}</p>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-semibold text-white">
+              {riskConfig.label} Investing Guide
+            </h2>
+            <InfoTip label="Risk split details" text={riskConfig.summary} />
+          </div>
+          <span className="text-[11px] font-mono text-[#8B95A5] bg-[#121517] border border-white/[0.08] rounded-md px-2.5 py-1">
+            Rates as of 28 Nov 2026
+          </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           {INVESTMENT_BUCKETS.map((bucket) => {
             const weight = riskConfig.weights[bucket.id] || 0;
             const monthlyAmount = Math.round((allocations.invest * weight) / 100);
+            const isExpanded = !!expandedBuckets[bucket.id];
             return (
               <div
                 key={bucket.id}
-                className="bg-[#121517] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between"
+                className="rp-card bg-[#121517] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between"
               >
                 <div>
-                  <div className="text-xs text-[#8B95A5]">{bucket.category}</div>
-                  <h3 className="mt-1 text-base font-semibold text-white">{bucket.name}</h3>
-
-                  <div className="mt-3 flex items-baseline justify-between">
-                    <span className="font-mono tabular-nums text-xl font-bold text-[#00D084]">
+                  <div className="flex items-baseline justify-between">
+                    <span className="font-mono tabular-nums text-2xl font-bold text-[#00D084]">
                       {weight}%
                     </span>
-                    <span className="font-mono tabular-nums text-sm font-medium text-white">
+                    <span className="font-mono tabular-nums text-sm font-semibold text-white">
                       {formatINR(monthlyAmount)}/mo
                     </span>
                   </div>
 
                   <div className="mt-2 h-1.5 bg-[#0B0D11] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-[#00D084] rounded-full transition-all duration-200"
+                      className="rp-progress-fill h-full bg-[#00D084] rounded-full"
                       style={{ width: `${weight}%` }}
                     />
                   </div>
 
-                  <p className="mt-3.5 text-xs text-[#9AA5B4] leading-relaxed">
-                    {bucket.description}
+                  <h3 className="mt-3.5 text-sm font-semibold text-white">{bucket.name}</h3>
+                  <p className="mt-1 text-xs text-[#9AA5B4] truncate">
+                    {bucket.indicativeRange} · {bucket.horizon}
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-white/[0.06] space-y-1 text-[11px] text-[#8B95A5]">
-                  <div>
-                    Best for: <span className="text-[#D8DEE6]">{bucket.horizon}</span>
-                  </div>
-                  <div>
-                    Typical return:{' '}
-                    <span className="font-mono tabular-nums text-[#D8DEE6]">{bucket.indicativeRange}</span>
-                  </div>
-                  <div className="text-[#7E8898] pt-1">{bucket.taxNote}</div>
+                <div className="mt-3 pt-2.5 border-t border-white/[0.06]">
+                  <button
+                    type="button"
+                    onClick={() => toggleBucketDetails(bucket.id)}
+                    aria-expanded={isExpanded}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#00D084] hover:underline cursor-pointer"
+                  >
+                    <span>{isExpanded ? 'Hide details' : 'Learn more'}</span>
+                    {isExpanded ? (
+                      <ChevronUp className="w-3.5 h-3.5" />
+                    ) : (
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+
+                  {isExpanded && (
+                    <div className="mt-2.5 space-y-1.5 text-[11px] text-[#8B95A5]">
+                      <p className="text-[#C2CBD6] leading-relaxed">{bucket.description}</p>
+                      <div className="text-[#7E8898]">{bucket.taxNote}</div>
+                    </div>
+                  )}
                 </div>
               </div>
             );
@@ -319,23 +336,24 @@ export function InvestmentsScreen() {
       </div>
 
       {/* Interactive SIP Growth Calculator */}
-      <div className="bg-[#121517] border border-white/[0.08] rounded-xl p-6 space-y-6">
+      <div className="bg-[#121517] border border-white/[0.08] rounded-xl p-6 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <h2 className="text-lg font-semibold text-white">Monthly SIP Growth Calculator</h2>
-            <p className="text-xs text-[#8B95A5] mt-0.5">
-              See how your monthly savings can grow in 1, 3, 5, and 10 years
-            </p>
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-semibold text-white">SIP Simulator</h2>
+            <InfoTip
+              label="SIP simulator info"
+              text="Project monthly savings over 1, 3, 5, and 10 years."
+            />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-[#8B95A5] mr-1">Expected Yearly Return:</span>
+            <span className="text-xs text-[#8B95A5] mr-1">Return</span>
             {RETURN_RATES.map((rate) => (
               <button
                 key={rate}
                 type="button"
                 onClick={() => setAnnualReturn(rate)}
-                className={`px-3 py-1.5 text-xs font-mono tabular-nums font-medium rounded-md transition-colors cursor-pointer ${
+                className={`rp-btn px-3 py-1.5 text-xs font-mono tabular-nums font-medium rounded-md cursor-pointer ${
                   annualReturn === rate
                     ? 'bg-[#00D084] text-[#07140E] font-semibold'
                     : 'bg-[#0B0D11] text-[#9AA5B4] hover:text-white border border-white/[0.08]'
@@ -351,7 +369,7 @@ export function InvestmentsScreen() {
         <div className="bg-[#0B0D11] border border-white/[0.06] rounded-lg p-4">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
             <label htmlFor="sip-slider" className="text-xs font-medium text-[#C2CBD6]">
-              Monthly SIP Amount
+              Monthly SIP
             </label>
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-1.5">
@@ -363,7 +381,7 @@ export function InvestmentsScreen() {
                   step={500}
                   value={sipMonthly}
                   onChange={(e) => setSipMonthly(Math.max(0, Number(e.target.value) || 0))}
-                  aria-label="Exact monthly SIP amount"
+                  aria-label="Monthly SIP amount"
                   className="w-28 px-2.5 py-1 text-sm font-mono tabular-nums font-semibold bg-[#121517] border border-white/[0.12] rounded-md text-[#00D084] focus:outline-none focus:border-[#00D084]"
                 />
                 <span className="text-xs text-[#8B95A5]">/mo</span>
@@ -371,9 +389,9 @@ export function InvestmentsScreen() {
               <button
                 type="button"
                 onClick={() => setSipMonthly(Math.max(500, allocations.invest))}
-                className="text-xs text-[#8B95A5] hover:text-white underline cursor-pointer"
+                className="text-xs text-[#00D084] hover:underline cursor-pointer"
               >
-                Use My Budget ({formatINR(allocations.invest)})
+                Use Budget
               </button>
             </div>
           </div>
@@ -398,9 +416,27 @@ export function InvestmentsScreen() {
           </div>
         </div>
 
+        {/* Minimal 1 / 3 / 5 / 10 Year Hero Numbers */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {sipRows.map((row) => (
+            <div
+              key={row.years}
+              className="rp-card bg-[#0B0D11] border border-white/[0.06] rounded-lg p-4"
+            >
+              <div className="font-mono tabular-nums text-xl sm:text-2xl font-bold text-[#00D084]">
+                {formatINR(row.futureValue)}
+              </div>
+              <div className="mt-1 flex items-center justify-between text-xs text-[#8B95A5]">
+                <span className="font-semibold text-white">{row.years}Y</span>
+                <span className="font-mono tabular-nums">+{formatINRCompact(row.gains)}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
         {/* Chart + Table */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-6 h-[250px]">
+          <div className="lg:col-span-6 h-[240px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={sipRows} margin={{ top: 10, right: 12, left: 4, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
@@ -428,16 +464,16 @@ export function InvestmentsScreen() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-white/[0.08] text-xs text-[#8B95A5]">
-                  <th className="py-2.5 pr-3 font-medium">Time</th>
-                  <th className="py-2.5 px-3 font-medium text-right">You Put In</th>
-                  <th className="py-2.5 px-3 font-medium text-right">Est. Growth</th>
-                  <th className="py-2.5 pl-3 font-medium text-right">Total Value</th>
+                  <th className="py-2.5 pr-3 font-medium">Horizon</th>
+                  <th className="py-2.5 px-3 font-medium text-right">Invested</th>
+                  <th className="py-2.5 px-3 font-medium text-right">Growth</th>
+                  <th className="py-2.5 pl-3 font-medium text-right">Total</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.06] text-sm">
                 {sipRows.map((row) => (
                   <tr key={row.years} className="hover:bg-white/[0.02]">
-                    <td className="py-3 pr-3 font-medium text-white">{row.label}</td>
+                    <td className="py-3 pr-3 font-medium text-white">{row.years}Y</td>
                     <td className="py-3 px-3 text-right font-mono tabular-nums text-[#C2CBD6]">
                       {formatINR(row.invested)}
                     </td>
@@ -446,11 +482,6 @@ export function InvestmentsScreen() {
                     </td>
                     <td className="py-3 pl-3 text-right font-mono tabular-nums font-semibold text-white">
                       {formatINR(row.futureValue)}
-                      {row.futureValue >= 1e5 && (
-                        <span className="block text-[11px] font-normal text-[#8B95A5]">
-                          {formatINRCompact(row.futureValue)}
-                        </span>
-                      )}
                     </td>
                   </tr>
                 ))}

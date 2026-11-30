@@ -24,6 +24,7 @@ import {
 import { useFinance, ChildEntry } from '../context/FinanceContext';
 import { formatINR } from '../engine/finance.js';
 import { buildFinancialPlan } from '../engine/advisor.js';
+import { InfoTip } from './InfoTip';
 
 const BUCKET_COLORS = {
   needs: '#3B82F6',
@@ -358,8 +359,9 @@ export function MonthlyOverview() {
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-[#8B95A5] mb-1">Days Left in Month</label>
+                <label htmlFor="prof-days" className="block text-[11px] text-[#8B95A5] mb-1">Days Left</label>
                 <input
+                  id="prof-days"
                   type="number"
                   min={1}
                   max={31}
@@ -370,7 +372,7 @@ export function MonthlyOverview() {
               </div>
               <button
                 type="submit"
-                className="px-3 py-1.5 text-xs font-semibold text-[#07140E] bg-[#00D084] rounded-md cursor-pointer"
+                className="rp-btn px-3 py-1.5 text-xs font-semibold text-[#07140E] bg-[#00D084] rounded-md cursor-pointer"
               >
                 Save
               </button>
@@ -389,19 +391,24 @@ export function MonthlyOverview() {
                 <span aria-hidden="true">·</span>
                 <span>{persona.city}</span>
                 <span aria-hidden="true">·</span>
-                <span>{persona.daysLeftInMonth} days left this month</span>
+                <span>{persona.daysLeftInMonth}d left</span>
                 <button
                   type="button"
                   onClick={() => setEditingProfile(true)}
                   className="ml-1 text-[#00D084] hover:underline cursor-pointer"
                 >
-                  Edit info
+                  Edit Info
                 </button>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                Monthly Money Summary
-              </h1>
-              <p className="text-sm text-[#8B95A5]">{persona.subtitle}</p>
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                  Monthly Summary
+                </h1>
+                <InfoTip
+                  label="Monthly summary info"
+                  text="Numbers calculated in code, not by AI."
+                />
+              </div>
             </>
           )}
         </div>
@@ -409,7 +416,7 @@ export function MonthlyOverview() {
         {/* Editable Monthly Income Control */}
         <div className="bg-[#121517] border border-white/[0.08] rounded-xl px-5 py-3.5 flex flex-wrap items-center gap-4">
           <div>
-            <div className="text-xs text-[#8B95A5]">Monthly Income (In Hand)</div>
+            <div className="text-xs text-[#8B95A5]">Monthly Income</div>
             {editingIncome ? (
               <form onSubmit={handleSaveIncome} className="mt-1 flex items-center gap-2">
                 <span className="font-mono text-base text-[#8B95A5]">₹</span>
@@ -426,7 +433,7 @@ export function MonthlyOverview() {
                 <button
                   type="submit"
                   aria-label="Save income"
-                  className="p-1.5 bg-[#00D084] text-[#07140E] rounded-md hover:bg-[#00B874] cursor-pointer"
+                  className="rp-btn p-1.5 bg-[#00D084] text-[#07140E] rounded-md hover:bg-[#00B874] cursor-pointer"
                 >
                   <Check className="w-4 h-4" />
                 </button>
@@ -451,7 +458,7 @@ export function MonthlyOverview() {
                 <button
                   type="button"
                   onClick={() => setEditingIncome(true)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#C2CBD6] bg-[#1A1F24] hover:bg-[#232A31] rounded-md transition-colors cursor-pointer"
+                  className="rp-btn inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#C2CBD6] bg-[#1A1F24] hover:bg-[#232A31] rounded-md cursor-pointer"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                   <span>Edit</span>
@@ -466,37 +473,36 @@ export function MonthlyOverview() {
           <button
             type="button"
             onClick={resetActivePersona}
-            title="Reset back to starter sample numbers"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#8B95A5] hover:text-white transition-colors cursor-pointer"
+            title="Reset to starter numbers"
+            className="rp-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#8B95A5] hover:text-white cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset</span>
+            <span>Reset Demo</span>
           </button>
         </div>
       </div>
 
-      {/* Warning / Danger Banners in Simple English */}
+      {/* Warning / Danger Banners */}
       {isOverBudget && (
         <div
           role="alert"
-          className="bg-red-950/40 border border-red-500/40 rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          className="bg-red-950/40 border border-red-500/40 rounded-xl px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
-          <div className="flex items-start gap-3">
-            <OctagonAlert className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+          <div className="flex items-center gap-3">
+            <OctagonAlert className="w-5 h-5 text-red-400 shrink-0" />
             <div>
               <div className="text-sm font-semibold text-red-300">
-                Wants Budget Finished ({wantsUtilizationPct}% used)
+                Wants Limit Reached ({wantsUtilizationPct}%)
               </div>
-              <p className="mt-0.5 text-xs sm:text-sm text-red-200/80">
-                You spent <span className="font-mono tabular-nums">{formatINR(persona.spentSoFar.wants)}</span> out of{' '}
-                <span className="font-mono tabular-nums">{formatINR(allocations.wants)}</span>. Pause shopping and outings for the next {persona.daysLeftInMonth} days so your savings stay safe.
+              <p className="text-xs text-red-200/80">
+                Pause non-essential spending for {persona.daysLeftInMonth} days.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => openCopilotWithQuestion('Am I spending too much this month?')}
-            className="px-3.5 py-2 text-xs font-semibold text-red-100 bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+            className="rp-btn px-3.5 py-2 text-xs font-semibold text-red-100 bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
           >
             Ask Co-Pilot
           </button>
@@ -506,23 +512,24 @@ export function MonthlyOverview() {
       {isNearLimit && (
         <div
           role="status"
-          className="bg-amber-950/35 border border-amber-500/35 rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          className="bg-amber-950/35 border border-amber-500/35 rounded-xl px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+          <div className="flex items-center gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />
             <div>
               <div className="text-sm font-semibold text-amber-300">
-                Careful — Wants Budget Almost Full ({wantsUtilizationPct}% used)
+                Wants Almost Full ({wantsUtilizationPct}%)
               </div>
-              <p className="mt-0.5 text-xs sm:text-sm text-amber-100/80">
-                Only <span className="font-mono tabular-nums">{formatINR(remainingWants)}</span> is left for fun and shopping over the next {persona.daysLeftInMonth} days (<span className="font-mono tabular-nums">{formatINR(safeToSpendValue)}/day</span>).
+              <p className="text-xs text-amber-100/80">
+                <span className="font-mono tabular-nums">{formatINR(remainingWants)}</span> left for{' '}
+                {persona.daysLeftInMonth} days.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => openCopilotWithQuestion('Am I spending too much this month?')}
-            className="px-3.5 py-2 text-xs font-semibold text-amber-100 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+            className="rp-btn px-3.5 py-2 text-xs font-semibold text-amber-100 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
           >
             Ask Co-Pilot
           </button>
@@ -530,61 +537,60 @@ export function MonthlyOverview() {
       )}
 
       {!allocations.feasible && allocations.warning && (
-        <div className="bg-[#121517] border border-amber-500/30 rounded-xl px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="text-xs sm:text-sm text-[#D8DEE6]">
-            <span className="font-semibold text-amber-400">Heads up on yearly goals: </span>
-            Your yearly bills take {allocations.sinkingShare}% of your monthly income (above the safe 35% mark). Try spreading them over {allocations.suggestedStretchMonths} months.
+        <div className="bg-[#121517] border border-amber-500/30 rounded-xl px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="text-xs text-[#D8DEE6]">
+            <span className="font-semibold text-amber-400">Yearly bills {allocations.sinkingShare}%: </span>
+            Stretch across {allocations.suggestedStretchMonths} months to ease cashflow.
           </div>
           <span className="font-mono tabular-nums text-xs text-amber-300 whitespace-nowrap shrink-0">
-            Tip: {allocations.suggestedStretchMonths} months
+            Target: {allocations.suggestedStretchMonths} mos
           </span>
         </div>
       )}
 
-      {/* Quick Financial Status & Save/Spend/Invest Suggestion Bar */}
-      <div className="bg-[#121517] border border-white/[0.08] rounded-xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div className="space-y-1.5 min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <Sparkles className="w-3.5 h-3.5 text-[#00D084] shrink-0" />
-            <span className="font-semibold text-white">
-              Financial Status:{' '}
-              <span
-                className={
-                  financialPlan.health.tone === 'good'
-                    ? 'text-[#00D084]'
-                    : financialPlan.health.tone === 'caution'
-                    ? 'text-amber-400'
-                    : 'text-red-400'
-                }
-              >
-                {financialPlan.health.label} ({financialPlan.health.score}/100)
-              </span>
+      {/* Quick Financial Status & Plan Bar */}
+      <div className="bg-[#121517] border border-white/[0.08] rounded-xl px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-3 min-w-0">
+          <div className="inline-flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-[#00D084] shrink-0" />
+            <span
+              className={`font-mono tabular-nums text-base font-bold ${
+                financialPlan.health.tone === 'good'
+                  ? 'text-[#00D084]'
+                  : financialPlan.health.tone === 'caution'
+                  ? 'text-amber-400'
+                  : 'text-red-400'
+              }`}
+            >
+              {financialPlan.health.score}/100
             </span>
+            <span className="text-xs font-semibold text-white">{financialPlan.health.label}</span>
           </div>
-          <p className="text-xs text-[#9AA5B4] leading-relaxed">
-            Suggested plan: Spend up to{' '}
-            <strong className="font-mono tabular-nums text-white">
-              {formatINR(financialPlan.saveSpendGuide.spend.totalMonthly)}/mo
-            </strong>{' '}
-            ({formatINR(financialPlan.saveSpendGuide.spend.dailySafeToday)}/day fun limit) · Save &amp; Invest{' '}
-            <strong className="font-mono tabular-nums text-[#00D084]">
-              {formatINR(financialPlan.saveSpendGuide.save.totalMonthly)}/mo
-            </strong>
-            {financialPlan.investmentPlan.items[0]
-              ? ` · Top pick: ${financialPlan.investmentPlan.items[0].name} (${formatINR(
-                  financialPlan.investmentPlan.items[0].monthlyAmount
-                )}/mo)`
-              : ''}
-            .
-          </p>
+
+          <span className="px-2.5 py-1 rounded-md bg-[#0B0D11] border border-white/[0.08] text-xs font-mono tabular-nums text-[#E6ECF2]">
+            Spend {formatINR(financialPlan.saveSpendGuide.spend.totalMonthly)}/mo
+          </span>
+          <span className="px-2.5 py-1 rounded-md bg-[#0B0D11] border border-white/[0.08] text-xs font-mono tabular-nums text-[#00D084]">
+            Invest {formatINR(financialPlan.saveSpendGuide.save.totalMonthly)}/mo
+          </span>
+          <InfoTip
+            label="Suggested plan details"
+            text={
+              financialPlan.investmentPlan.items[0]
+                ? `Top pick: ${financialPlan.investmentPlan.items[0].name} (${formatINR(
+                    financialPlan.investmentPlan.items[0].monthlyAmount
+                  )}/mo).`
+                : 'View full health checks and investment plan.'
+            }
+          />
         </div>
 
         <button
           type="button"
           onClick={() => setActiveScreen('advice')}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="rp-btn inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <span>See Full Plan &amp; Where to Invest</span>
+          <span>View Money Plan</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
@@ -601,7 +607,7 @@ export function MonthlyOverview() {
         >
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[#8B95A5]">Safe to Spend Today</span>
+              <span className="text-xs font-medium text-[#8B95A5]">Daily Safe Limit</span>
               <span
                 className={`text-xs font-semibold ${
                   isOverBudget
@@ -611,7 +617,7 @@ export function MonthlyOverview() {
                       : 'text-[#00D084]'
                 }`}
               >
-                {isOverBudget ? 'Over Limit' : isNearLimit ? 'Almost Full' : 'Looking Good'}
+                {isOverBudget ? 'Over Limit' : isNearLimit ? 'Almost Full' : 'On Track'}
               </span>
             </div>
 
@@ -624,24 +630,41 @@ export function MonthlyOverview() {
               <span className="text-lg font-sans font-normal text-[#8B95A5] ml-1.5">/day</span>
             </div>
 
-            <p className="mt-3 text-sm text-[#9AA5B4]">
-              You have{' '}
-              <span className="font-mono tabular-nums text-white">{formatINR(remainingWants)}</span>{' '}
-              left for shopping & outings across{' '}
-              <span className="font-mono tabular-nums text-white">{persona.daysLeftInMonth} days</span>.
-            </p>
+            {/* Income, Fixed Bills & Spent Short Chips */}
+            <div className="mt-5 grid grid-cols-3 gap-2">
+              <div className="rounded-lg bg-[#0B0D11] border border-white/[0.08] px-2.5 py-2">
+                <div className="text-[11px] text-[#8B95A5]">Income</div>
+                <div className="mt-0.5 font-mono tabular-nums text-xs sm:text-sm font-semibold text-white">
+                  {formatINR(persona.income)}
+                </div>
+              </div>
+              <div className="rounded-lg bg-[#0B0D11] border border-white/[0.08] px-2.5 py-2">
+                <div className="text-[11px] text-[#8B95A5]">Fixed bills</div>
+                <div className="mt-0.5 font-mono tabular-nums text-xs sm:text-sm font-semibold text-white">
+                  {formatINR(fixedBillsTotal)}
+                </div>
+              </div>
+              <div className="rounded-lg bg-[#0B0D11] border border-white/[0.08] px-2.5 py-2">
+                <div className="text-[11px] text-[#8B95A5]">Spent</div>
+                <div className="mt-0.5 font-mono tabular-nums text-xs sm:text-sm font-semibold text-[#00D084]">
+                  {formatINR(persona.spentSoFar.wants)}
+                </div>
+              </div>
+            </div>
 
             {/* Wants Progress Bar */}
-            <div className="mt-6 space-y-2">
+            <div className="mt-5 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#8B95A5]">Wants used this month</span>
+                <span className="text-[#8B95A5]">
+                  {formatINR(remainingWants)} left · {persona.daysLeftInMonth}d
+                </span>
                 <span className="font-mono tabular-nums text-[#E6ECF2]">
-                  {formatINR(persona.spentSoFar.wants)} / {formatINR(allocations.wants)} ({wantsUtilizationPct}%)
+                  {wantsUtilizationPct}%
                 </span>
               </div>
               <div className="h-2.5 w-full bg-[#0B0D11] rounded-full overflow-hidden">
                 <div
-                  className={`h-full rounded-full transition-all duration-200 ${
+                  className={`rp-progress-fill h-full rounded-full ${
                     isOverBudget
                       ? 'bg-red-500'
                       : isNearLimit
@@ -658,36 +681,53 @@ export function MonthlyOverview() {
             {showQuickExpense ? (
               <form onSubmit={handleQuickExpense} className="space-y-3">
                 <div className="grid grid-cols-2 gap-2">
-                  <select
-                    value={quickCat}
-                    onChange={(e) => setQuickCat(e.target.value as 'wants' | 'needs')}
-                    aria-label="Expense type"
-                    className="px-3 py-2 text-xs bg-[#0B0D11] border border-white/[0.1] rounded-lg text-white focus:outline-none focus:border-[#00D084]"
-                  >
-                    <option value="wants">Wants (Fun / Shopping)</option>
-                    <option value="needs">Needs (Bills / Food)</option>
-                  </select>
+                  <div>
+                    <label htmlFor="quick-cat" className="block text-[11px] text-[#8B95A5] mb-1">
+                      Category
+                    </label>
+                    <select
+                      id="quick-cat"
+                      value={quickCat}
+                      onChange={(e) => setQuickCat(e.target.value as 'wants' | 'needs')}
+                      className="w-full px-3 py-2 text-xs bg-[#0B0D11] border border-white/[0.1] rounded-lg text-white focus:outline-none focus:border-[#00D084]"
+                    >
+                      <option value="wants">Wants</option>
+                      <option value="needs">Needs</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="quick-amt" className="block text-[11px] text-[#8B95A5] mb-1">
+                      Amount
+                    </label>
+                    <input
+                      id="quick-amt"
+                      type="number"
+                      min={1}
+                      required
+                      value={quickAmt}
+                      onChange={(e) => setQuickAmt(e.target.value)}
+                      placeholder="₹"
+                      className="w-full px-3 py-2 text-xs font-mono tabular-nums bg-[#0B0D11] border border-white/[0.1] rounded-lg text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="quick-note" className="block text-[11px] text-[#8B95A5] mb-1">
+                    Note
+                  </label>
                   <input
-                    type="number"
-                    min={1}
-                    required
-                    value={quickAmt}
-                    onChange={(e) => setQuickAmt(e.target.value)}
-                    placeholder="Amount (₹)"
-                    className="px-3 py-2 text-xs font-mono tabular-nums bg-[#0B0D11] border border-white/[0.1] rounded-lg text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
+                    id="quick-note"
+                    type="text"
+                    value={quickNote}
+                    onChange={(e) => setQuickNote(e.target.value)}
+                    placeholder="Dinner, Cab"
+                    className="w-full px-3 py-2 text-xs bg-[#0B0D11] border border-white/[0.1] rounded-lg text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
                   />
                 </div>
-                <input
-                  type="text"
-                  value={quickNote}
-                  onChange={(e) => setQuickNote(e.target.value)}
-                  placeholder="What did you buy? (e.g. Dinner, Cab)"
-                  className="w-full px-3 py-2 text-xs bg-[#0B0D11] border border-white/[0.1] rounded-lg text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
-                />
                 <div className="flex items-center gap-2">
                   <button
                     type="submit"
-                    className="flex-1 py-2 px-3 text-xs font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg cursor-pointer"
+                    className="rp-btn flex-1 py-2 px-3 text-xs font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg cursor-pointer"
                   >
                     Save Expense
                   </button>
@@ -705,7 +745,7 @@ export function MonthlyOverview() {
                 <button
                   type="button"
                   onClick={() => setShowQuickExpense(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#1B2026] hover:bg-[#232A31] border border-white/[0.08] rounded-lg transition-colors cursor-pointer"
+                  className="rp-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#1B2026] hover:bg-[#232A31] border border-white/[0.08] rounded-lg cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5 text-[#00D084]" />
                   <span>Add Expense</span>
@@ -717,7 +757,7 @@ export function MonthlyOverview() {
                   className="inline-flex items-center gap-1.5 text-xs font-medium text-[#00D084] hover:underline cursor-pointer"
                 >
                   <MessageSquareText className="w-3.5 h-3.5" />
-                  <span>Ask Co-Pilot: ₹35,000 Phone</span>
+                  <span>Check ₹35k EMI</span>
                 </button>
               </div>
             )}
@@ -726,20 +766,21 @@ export function MonthlyOverview() {
 
         {/* Monthly Split Donut Chart + Editable Ratios */}
         <div className="lg:col-span-7 bg-[#121517] border border-white/[0.08] rounded-xl p-6 sm:p-7 flex flex-col justify-between">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h2 className="text-base font-semibold text-white">How Your Income Is Split</h2>
-              <p className="text-xs text-[#8B95A5] mt-0.5">
-                Yearly bill savings set aside first · Rest split {Math.round(persona.ratios.needs * 100)}% Needs / {Math.round(persona.ratios.wants * 100)}% Wants / {Math.round(persona.ratios.invest * 100)}% Save
-              </p>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base font-semibold text-white">Income Split</h2>
+              <InfoTip
+                label="Income split details"
+                text={`Yearly bills are set aside first. Remainder uses ${Math.round(persona.ratios.needs * 100)}% Needs / ${Math.round(persona.ratios.wants * 100)}% Wants / ${Math.round(persona.ratios.invest * 100)}% Invest.`}
+              />
             </div>
             <button
               type="button"
               onClick={() => setEditingSplit((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#C2CBD6] bg-[#1A1F24] hover:bg-[#232A31] rounded-md cursor-pointer"
+              className="rp-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#C2CBD6] bg-[#1A1F24] hover:bg-[#232A31] rounded-md cursor-pointer"
             >
               <SlidersHorizontal className="w-3.5 h-3.5 text-[#00D084]" />
-              <span>Edit Split %</span>
+              <span>Edit Split</span>
             </button>
           </div>
 
@@ -750,8 +791,9 @@ export function MonthlyOverview() {
             >
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[11px] text-[#8B95A5] mb-1">Needs %</label>
+                  <label htmlFor="split-needs" className="block text-[11px] text-[#8B95A5] mb-1">Needs %</label>
                   <input
+                    id="split-needs"
                     type="number"
                     min={0}
                     max={100}
@@ -761,8 +803,9 @@ export function MonthlyOverview() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#8B95A5] mb-1">Wants %</label>
+                  <label htmlFor="split-wants" className="block text-[11px] text-[#8B95A5] mb-1">Wants %</label>
                   <input
+                    id="split-wants"
                     type="number"
                     min={0}
                     max={100}
@@ -772,8 +815,9 @@ export function MonthlyOverview() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#8B95A5] mb-1">Save & Invest %</label>
+                  <label htmlFor="split-invest" className="block text-[11px] text-[#8B95A5] mb-1">Invest %</label>
                   <input
+                    id="split-invest"
                     type="number"
                     min={0}
                     max={100}
@@ -787,7 +831,7 @@ export function MonthlyOverview() {
               <div className="flex items-center gap-2">
                 <button
                   type="submit"
-                  className="px-3 py-1.5 text-xs font-semibold text-[#07140E] bg-[#00D084] rounded-md cursor-pointer"
+                  className="rp-btn px-3 py-1.5 text-xs font-semibold text-[#07140E] bg-[#00D084] rounded-md cursor-pointer"
                 >
                   Apply Split
                 </button>
@@ -854,26 +898,26 @@ export function MonthlyOverview() {
         </div>
       </div>
 
-      {/* Four Allocation Cards */}
+      {/* Four Allocation Cards (Numbers Lead) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="bg-[#121517] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between">
+        <div className="rp-card bg-[#121517] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between text-xs text-[#8B95A5]">
-              <span>Needs (Bills & Food)</span>
-              <span className="font-mono tabular-nums">{Math.round(persona.ratios.needs * 100)}%</span>
-            </div>
-            <div className="mt-2 font-mono tabular-nums text-2xl font-bold text-white">
+            <div className="font-mono tabular-nums text-2xl font-bold text-white">
               {formatINR(allocations.needs)}
+            </div>
+            <div className="mt-1 flex items-center justify-between text-xs text-[#8B95A5]">
+              <span>Needs</span>
+              <span className="font-mono tabular-nums">{Math.round(persona.ratios.needs * 100)}%</span>
             </div>
           </div>
           <div className="mt-4 space-y-1.5">
             <div className="flex justify-between text-xs text-[#8B95A5]">
-              <span>Spent so far</span>
+              <span>Spent</span>
               <span className="font-mono tabular-nums text-[#D8DEE6]">{formatINR(persona.spentSoFar.needs)}</span>
             </div>
             <div className="h-1.5 bg-[#0B0D11] rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#3B82F6] rounded-full"
+                className="rp-progress-fill h-full bg-[#3B82F6] rounded-full"
                 style={{ width: `${Math.min(100, needsUtilizationPct)}%` }}
               />
             </div>
@@ -881,7 +925,7 @@ export function MonthlyOverview() {
         </div>
 
         <div
-          className={`rounded-xl p-5 border flex flex-col justify-between ${
+          className={`rp-card rounded-xl p-5 border flex flex-col justify-between ${
             isOverBudget
               ? 'bg-red-950/20 border-red-500/40'
               : isNearLimit
@@ -890,22 +934,22 @@ export function MonthlyOverview() {
           }`}
         >
           <div>
-            <div className="flex items-center justify-between text-xs text-[#8B95A5]">
-              <span>Wants (Fun & Shopping)</span>
-              <span className="font-mono tabular-nums">{wantsUtilizationPct}% used</span>
-            </div>
-            <div className="mt-2 font-mono tabular-nums text-2xl font-bold text-white">
+            <div className="font-mono tabular-nums text-2xl font-bold text-white">
               {formatINR(allocations.wants)}
+            </div>
+            <div className="mt-1 flex items-center justify-between text-xs text-[#8B95A5]">
+              <span>Wants</span>
+              <span className="font-mono tabular-nums">{wantsUtilizationPct}% used</span>
             </div>
           </div>
           <div className="mt-4 space-y-1.5">
             <div className="flex justify-between text-xs text-[#8B95A5]">
-              <span>Left to spend</span>
+              <span>Left</span>
               <span className="font-mono tabular-nums text-[#D8DEE6]">{formatINR(remainingWants)}</span>
             </div>
             <div className="h-1.5 bg-[#0B0D11] rounded-full overflow-hidden">
               <div
-                className={`h-full rounded-full ${
+                className={`rp-progress-fill h-full rounded-full ${
                   isOverBudget ? 'bg-red-500' : isNearLimit ? 'bg-amber-400' : 'bg-[#F59E0B]'
                 }`}
                 style={{ width: `${Math.min(100, wantsUtilizationPct)}%` }}
@@ -914,34 +958,34 @@ export function MonthlyOverview() {
           </div>
         </div>
 
-        <div className="bg-[#121517] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between">
+        <div className="rp-card bg-[#121517] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between text-xs text-[#8B95A5]">
-              <span>Yearly Bills Savings</span>
-              <span className="font-mono tabular-nums">{allocations.sinkingShare}% of income</span>
-            </div>
-            <div className="mt-2 font-mono tabular-nums text-2xl font-bold text-white">
+            <div className="font-mono tabular-nums text-2xl font-bold text-white">
               {formatINR(allocations.sinking)}
+            </div>
+            <div className="mt-1 flex items-center justify-between text-xs text-[#8B95A5]">
+              <span>Yearly Bills</span>
+              <span className="font-mono tabular-nums">{allocations.sinkingShare}%</span>
             </div>
           </div>
           <div className="mt-4 pt-3 border-t border-white/[0.06] flex justify-between text-xs text-[#8B95A5]">
-            <span>{persona.goals.length} yearly bills</span>
+            <span>{persona.goals.length} bills</span>
             <span className="font-mono tabular-nums text-[#D8DEE6]">{formatINR(allocations.yearlyGoalsTotal)}/yr</span>
           </div>
         </div>
 
-        <div className="bg-[#121517] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between">
+        <div className="rp-card bg-[#121517] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between text-xs text-[#8B95A5]">
-              <span>Save & Invest</span>
-              <span className="font-mono tabular-nums">{Math.round(persona.ratios.invest * 100)}%</span>
-            </div>
-            <div className="mt-2 font-mono tabular-nums text-2xl font-bold text-[#00D084]">
+            <div className="font-mono tabular-nums text-2xl font-bold text-[#00D084]">
               {formatINR(allocations.invest)}
+            </div>
+            <div className="mt-1 flex items-center justify-between text-xs text-[#8B95A5]">
+              <span>Save &amp; Invest</span>
+              <span className="font-mono tabular-nums">{Math.round(persona.ratios.invest * 100)}%</span>
             </div>
           </div>
           <div className="mt-4 pt-3 border-t border-white/[0.06] flex justify-between text-xs text-[#8B95A5]">
-            <span>Investing style</span>
+            <span>Style</span>
             <span className="text-[#D8DEE6] font-medium">{persona.riskProfile}</span>
           </div>
         </div>
@@ -951,25 +995,23 @@ export function MonthlyOverview() {
       {persona.id === 'family' && (
         <div className="bg-[#121517] border border-white/[0.08] rounded-xl p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-start gap-2.5">
-              <Users className="w-5 h-5 text-[#00D084] shrink-0 mt-0.5" />
-              <div>
-                <h2 className="text-base font-semibold text-white">
-                  Children Details ({familyChildren.length})
-                </h2>
-                <p className="text-xs text-[#8B95A5] mt-0.5">
-                  Total yearly fees:{' '}
-                  <span className="font-mono tabular-nums text-white">{formatINR(totalChildrenAnnualFee)}</span> ·
-                  Monthly bus & tuition:{' '}
-                  <span className="font-mono tabular-nums text-white">{formatINR(totalChildrenMonthlyCost)}/mo</span>
-                </p>
-              </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Users className="w-5 h-5 text-[#00D084] shrink-0" />
+              <h2 className="text-base font-semibold text-white">
+                Children ({familyChildren.length})
+              </h2>
+              <span className="px-2 py-0.5 rounded bg-[#0B0D11] border border-white/[0.08] font-mono tabular-nums text-xs text-white">
+                {formatINR(totalChildrenAnnualFee)}/yr
+              </span>
+              <span className="px-2 py-0.5 rounded bg-[#0B0D11] border border-white/[0.08] font-mono tabular-nums text-xs text-[#00D084]">
+                {formatINR(totalChildrenMonthlyCost)}/mo
+              </span>
             </div>
 
             <button
               type="button"
               onClick={() => setShowAddChild((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg self-start cursor-pointer"
+              className="rp-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg self-start cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Child</span>
@@ -981,14 +1023,14 @@ export function MonthlyOverview() {
               onSubmit={handleAddChildSubmit}
               className="bg-[#0B0D11] border border-white/[0.1] rounded-lg p-4 space-y-3"
             >
-              <div className="text-xs font-medium text-white">Add a Child</div>
               <div className="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
                 <input
                   type="text"
                   required
                   value={childName}
                   onChange={(e) => setChildName(e.target.value)}
-                  placeholder="Child Name"
+                  placeholder="Name"
+                  aria-label="Name"
                   className="px-3 py-2 text-xs bg-[#121517] border border-white/[0.1] rounded-md text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
                 />
                 <input
@@ -999,13 +1041,15 @@ export function MonthlyOverview() {
                   value={childAge}
                   onChange={(e) => setChildAge(e.target.value)}
                   placeholder="Age"
+                  aria-label="Age"
                   className="px-3 py-2 text-xs font-mono tabular-nums bg-[#121517] border border-white/[0.1] rounded-md text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
                 />
                 <input
                   type="text"
                   value={childClass}
                   onChange={(e) => setChildClass(e.target.value)}
-                  placeholder="Class (e.g. Class 4)"
+                  placeholder="Class"
+                  aria-label="Class"
                   className="px-3 py-2 text-xs bg-[#121517] border border-white/[0.1] rounded-md text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
                 />
                 <input
@@ -1013,7 +1057,8 @@ export function MonthlyOverview() {
                   min={0}
                   value={childAnnualFee}
                   onChange={(e) => setChildAnnualFee(e.target.value)}
-                  placeholder="Yearly Fee (₹)"
+                  placeholder="Fee (₹/yr)"
+                  aria-label="Yearly Fee"
                   className="px-3 py-2 text-xs font-mono tabular-nums bg-[#121517] border border-white/[0.1] rounded-md text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
                 />
                 <input
@@ -1021,14 +1066,15 @@ export function MonthlyOverview() {
                   min={0}
                   value={childMonthlyCost}
                   onChange={(e) => setChildMonthlyCost(e.target.value)}
-                  placeholder="Monthly Cost (₹)"
+                  placeholder="Cost (₹/mo)"
+                  aria-label="Monthly Cost"
                   className="px-3 py-2 text-xs font-mono tabular-nums bg-[#121517] border border-white/[0.1] rounded-md text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
                 />
               </div>
               <div className="flex items-center gap-2">
                 <button
                   type="submit"
-                  className="px-3.5 py-1.5 text-xs font-semibold text-[#07140E] bg-[#00D084] rounded-md cursor-pointer"
+                  className="rp-btn px-3.5 py-1.5 text-xs font-semibold text-[#07140E] bg-[#00D084] rounded-md cursor-pointer"
                 >
                   Save Child
                 </button>
@@ -1045,18 +1091,18 @@ export function MonthlyOverview() {
 
           {familyChildren.length === 0 ? (
             <p className="text-xs text-[#8B95A5] py-3">
-              No children listed yet. Click &quot;Add Child&quot; above to track school fees and monthly child costs.
+              No children listed yet.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-white/[0.08] text-xs text-[#8B95A5]">
-                    <th className="py-2.5 pr-3 font-medium">Child Name</th>
-                    <th className="py-2.5 px-3 font-medium">Age & Class</th>
-                    <th className="py-2.5 px-3 font-medium text-right">Yearly School Fee</th>
-                    <th className="py-2.5 px-3 font-medium text-right">Monthly Bus / Tuition</th>
-                    <th className="py-2.5 pl-3 font-medium text-right">Edit / Delete</th>
+                    <th className="py-2.5 pr-3 font-medium">Name</th>
+                    <th className="py-2.5 px-3 font-medium">Class</th>
+                    <th className="py-2.5 px-3 font-medium text-right">Yearly Fee</th>
+                    <th className="py-2.5 px-3 font-medium text-right">Monthly</th>
+                    <th className="py-2.5 pl-3 font-medium text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.06] text-sm">
@@ -1199,19 +1245,16 @@ export function MonthlyOverview() {
         {/* Editable Fixed Monthly Bills Window */}
         <div className="bg-[#121517] border border-white/[0.08] rounded-xl p-6 flex flex-col">
           <div className="flex items-center justify-between gap-3 mb-4">
-            <div>
-              <h2 className="text-base font-semibold text-white">Fixed Monthly Bills</h2>
-              <p className="text-xs text-[#8B95A5] mt-0.5">
-                Total:{' '}
-                <span className="font-mono tabular-nums text-[#E6ECF2]">
-                  {formatINR(fixedBillsTotal)}/mo
-                </span>
-              </p>
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-base font-semibold text-white">Fixed Bills</h2>
+              <span className="px-2 py-0.5 rounded bg-[#0B0D11] border border-white/[0.08] font-mono tabular-nums text-xs text-[#E6ECF2]">
+                {formatINR(fixedBillsTotal)}/mo
+              </span>
             </div>
             <button
               type="button"
               onClick={() => setShowAddFixed((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg cursor-pointer shrink-0"
+              className="rp-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg cursor-pointer shrink-0"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Bill</span>
@@ -1229,7 +1272,8 @@ export function MonthlyOverview() {
                   required
                   value={newFixedName}
                   onChange={(e) => setNewFixedName(e.target.value)}
-                  placeholder="Bill name (e.g. House Rent)"
+                  placeholder="Bill name"
+                  aria-label="Bill Name"
                   className="sm:col-span-2 px-3 py-2 text-xs bg-[#121517] border border-white/[0.1] rounded-md text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
                 />
                 <input
@@ -1239,13 +1283,14 @@ export function MonthlyOverview() {
                   value={newFixedAmt}
                   onChange={(e) => setNewFixedAmt(e.target.value)}
                   placeholder="Amount (₹)"
+                  aria-label="Bill Amount"
                   className="px-3 py-2 text-xs font-mono tabular-nums bg-[#121517] border border-white/[0.1] rounded-md text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
                 />
               </div>
               <div className="flex items-center gap-2">
                 <button
                   type="submit"
-                  className="px-3 py-1.5 text-xs font-semibold text-[#07140E] bg-[#00D084] rounded-md cursor-pointer"
+                  className="rp-btn px-3 py-1.5 text-xs font-semibold text-[#07140E] bg-[#00D084] rounded-md cursor-pointer"
                 >
                   Save Bill
                 </button>
@@ -1262,7 +1307,7 @@ export function MonthlyOverview() {
 
           {persona.fixedExpenses.length === 0 ? (
             <p className="py-6 text-center text-xs text-[#8B95A5]">
-              No fixed monthly bills yet. Click &quot;Add Bill&quot; to add rent, EMI, or Wi-Fi.
+              No fixed bills yet.
             </p>
           ) : (
             <div className="divide-y divide-white/[0.06]">
@@ -1279,6 +1324,7 @@ export function MonthlyOverview() {
                         type="text"
                         value={editFixedName}
                         onChange={(e) => setEditFixedName(e.target.value)}
+                        aria-label="Bill Name"
                         className="flex-1 px-2.5 py-1.5 text-xs bg-[#0B0D11] border border-[#00D084] rounded text-white focus:outline-none"
                       />
                       <input
@@ -1286,6 +1332,7 @@ export function MonthlyOverview() {
                         min={0}
                         value={editFixedAmt}
                         onChange={(e) => setEditFixedAmt(e.target.value)}
+                        aria-label="Bill Amount"
                         className="w-24 px-2.5 py-1.5 text-xs text-right font-mono tabular-nums bg-[#0B0D11] border border-white/[0.1] rounded text-white focus:outline-none"
                       />
                       <button
@@ -1345,16 +1392,20 @@ export function MonthlyOverview() {
         {/* Editable Recent Spending Window */}
         <div className="bg-[#121517] border border-white/[0.08] rounded-xl p-6 flex flex-col">
           <div className="flex items-center justify-between gap-3 mb-4">
-            <div>
+            <div className="flex items-center gap-2">
               <h2 className="text-base font-semibold text-white">Recent Spending</h2>
-              <p className="text-xs text-[#8B95A5] mt-0.5">
-                {persona.recentExpenses.length} entries · Editing updates Safe to Spend live
-              </p>
+              <span className="px-2 py-0.5 rounded bg-[#0B0D11] border border-white/[0.08] font-mono tabular-nums text-xs text-[#8B95A5]">
+                {persona.recentExpenses.length}
+              </span>
+              <InfoTip
+                label="Recent spending info"
+                text="Editing entries updates Safe to Spend live."
+              />
             </div>
             <button
               type="button"
               onClick={() => setShowAddRecent((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg cursor-pointer shrink-0"
+              className="rp-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg cursor-pointer shrink-0"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Entry</span>
@@ -1370,6 +1421,7 @@ export function MonthlyOverview() {
                 <select
                   value={newRecentCat}
                   onChange={(e) => setNewRecentCat(e.target.value as 'wants' | 'needs')}
+                  aria-label="Category"
                   className="px-2.5 py-2 text-xs bg-[#121517] border border-white/[0.1] rounded-md text-white focus:outline-none focus:border-[#00D084]"
                 >
                   <option value="wants">Wants</option>
@@ -1382,12 +1434,14 @@ export function MonthlyOverview() {
                   value={newRecentAmt}
                   onChange={(e) => setNewRecentAmt(e.target.value)}
                   placeholder="Amount (₹)"
+                  aria-label="Amount"
                   className="px-2.5 py-2 text-xs font-mono tabular-nums bg-[#121517] border border-white/[0.1] rounded-md text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
                 />
                 <input
                   type="date"
                   value={newRecentDate}
                   onChange={(e) => setNewRecentDate(e.target.value)}
+                  aria-label="Date"
                   className="px-2.5 py-2 text-xs font-mono bg-[#121517] border border-white/[0.1] rounded-md text-white focus:outline-none focus:border-[#00D084]"
                 />
               </div>
@@ -1396,13 +1450,14 @@ export function MonthlyOverview() {
                 required
                 value={newRecentNote}
                 onChange={(e) => setNewRecentNote(e.target.value)}
-                placeholder="Short note (e.g. Groceries, Movie tickets)"
+                placeholder="Note (e.g. Groceries)"
+                aria-label="Note"
                 className="w-full px-3 py-2 text-xs bg-[#121517] border border-white/[0.1] rounded-md text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
               />
               <div className="flex items-center gap-2">
                 <button
                   type="submit"
-                  className="px-3 py-1.5 text-xs font-semibold text-[#07140E] bg-[#00D084] rounded-md cursor-pointer"
+                  className="rp-btn px-3 py-1.5 text-xs font-semibold text-[#07140E] bg-[#00D084] rounded-md cursor-pointer"
                 >
                   Save Entry
                 </button>
@@ -1419,7 +1474,7 @@ export function MonthlyOverview() {
 
           {persona.recentExpenses.length === 0 ? (
             <p className="py-6 text-center text-xs text-[#8B95A5]">
-              No recent spending entries. Click &quot;Add Entry&quot; to log what you spent.
+              No recent spending entries.
             </p>
           ) : (
             <div className="divide-y divide-white/[0.06]">

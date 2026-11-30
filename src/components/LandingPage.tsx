@@ -14,6 +14,7 @@ import {
 import { useFinance, ChildEntry } from '../context/FinanceContext';
 import { PERSONAS } from '../data/personas.js';
 import { allocate, formatINR } from '../engine/finance.js';
+import { InfoTip } from './InfoTip';
 import studentPhoto from '../assets/images/life_stage_student.webp';
 import marriedPhoto from '../assets/images/life_stage_married.webp';
 import familyPhoto from '../assets/images/life_stage_family.webp';
@@ -29,19 +30,19 @@ const STAGE_MEDIA: Record<
     src: studentPhoto,
     alt: 'Indian college student studying at a wooden desk in Bengaluru with laptop and chai',
     fallbackGradient: 'from-emerald-950 via-[#121517] to-[#0B0D11]',
-    caption: 'Hostel allowance, semester fees & first SIPs',
+    caption: 'Hostel, semester fees, first SIPs',
   },
   newly_married: {
     src: marriedPhoto,
     alt: 'Young Indian newly married couple reviewing travel plans on a tablet over chai',
     fallbackGradient: 'from-sky-950 via-[#121517] to-[#0B0D11]',
-    caption: 'Shared rent, weekend trips & 80C tax savings',
+    caption: 'Shared rent, trips, 80C tax',
   },
   family: {
     src: familyPhoto,
     alt: 'Indian parents helping school-aged children with homework at the dining table',
     fallbackGradient: 'from-amber-950 via-[#121517] to-[#0B0D11]',
-    caption: 'Home EMI, school fees & yearly Diwali goals',
+    caption: 'Home EMI, school fees, Diwali',
   },
 };
 
@@ -171,10 +172,10 @@ export function LandingPage() {
 
           <nav aria-label="Landing sections" className="hidden md:flex items-center gap-8 text-sm text-[#9AA5B4]">
             <a href="#login-sections" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
-              Choose Profile
+              Profiles
             </a>
             <a href="#features" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
-              What You Get
+              Features
             </a>
             <a href="#how-it-works" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
               How It Works
@@ -184,7 +185,7 @@ export function LandingPage() {
           <button
             type="button"
             onClick={() => enterDemo('student')}
-            className="px-4 py-2 text-sm font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="rp-btn px-4 py-2 text-sm font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             Enter Live Demo
           </button>
@@ -242,26 +243,23 @@ export function LandingPage() {
               {/* Left Column: Proposition + Primary CTA */}
               <div className="lg:col-span-7 space-y-5">
                 <p className="text-sm font-medium text-[#00D084]">
-                  Proactive Indian Personal Finance Co-Pilot · Built on AWS
+                  Indian Personal Finance · Built on AWS
                 </p>
                 <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-white max-w-2xl">
-                  Know how much you can safely spend every day.
+                  Know your safe daily spending limit.
                 </h1>
                 <p className="text-base sm:text-lg text-[#A3AEBD] leading-relaxed max-w-xl">
-                  Pick a profile below — Student, Newly Married, or Family — edit your income, bills, and kids&apos; school fees, and check any EMI with our grounded Co-Pilot before you buy.
+                  Track bills, yearly fees, and EMIs across three Indian household stages.
                 </p>
-                <div className="pt-1 flex flex-wrap items-center gap-4">
+                <div className="pt-1">
                   <button
                     type="button"
                     onClick={() => enterDemo('student')}
-                    className="inline-flex items-center gap-2.5 px-6 py-3.5 text-sm sm:text-base font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    className="rp-btn inline-flex items-center gap-2.5 px-6 py-3.5 text-sm sm:text-base font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
                     <span>Enter Live Demo</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
-                  <span className="text-xs text-[#9AA5B4]">
-                    Opens Student profile right away · Return to login page anytime to change persona
-                  </span>
                 </div>
               </div>
 
@@ -284,7 +282,7 @@ export function LandingPage() {
                       {/* Card Header */}
                       <div className="flex items-center justify-between gap-3">
                         <span className="text-xs font-semibold text-[#A3AEBD]">
-                          Daily Safe Spending Limit
+                          Daily Safe Spend
                         </span>
                         <span className="text-xs font-mono tabular-nums font-semibold text-[#00D084]">
                           12 days left
@@ -293,7 +291,7 @@ export function LandingPage() {
 
                       {/* Primary Safe-to-Spend Metric */}
                       <div>
-                        <p className="text-xs text-[#9AA5B4]">Safe to spend today</p>
+                        <p className="text-xs text-[#9AA5B4]">Safe today</p>
                         <div className="mt-1 flex items-baseline gap-2">
                           <span className="font-mono tabular-nums text-4xl sm:text-5xl font-bold tracking-tight text-white">
                             ₹842
@@ -301,14 +299,14 @@ export function LandingPage() {
                           <span className="text-sm text-[#9AA5B4]">/ day</span>
                         </div>
                         <p className="mt-1.5 text-xs text-[#A3AEBD]">
-                          On track · <span className="font-mono tabular-nums text-white">₹10,104</span> left for wants this month
+                          <span className="font-mono tabular-nums text-white">₹10,104</span> left this month
                         </p>
                       </div>
 
                       {/* Monthly Budget Progress Bar */}
                       <div className="space-y-2">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="text-[#9AA5B4]">Monthly wants budget left</span>
+                          <span className="text-[#9AA5B4]">Wants budget left</span>
                           <span className="font-mono tabular-nums font-semibold text-[#00D084]">
                             64%
                           </span>
@@ -321,7 +319,7 @@ export function LandingPage() {
                           aria-valuemax={100}
                           className="h-2.5 w-full rounded-full bg-[#1E252D] overflow-hidden"
                         >
-                          <div className="h-full w-[64%] rounded-full bg-gradient-to-r from-[#00D084] to-[#34D399]" />
+                          <div className="rp-progress-fill h-full w-[64%] rounded-full bg-gradient-to-r from-[#00D084] to-[#34D399]" />
                         </div>
                       </div>
 
@@ -340,7 +338,7 @@ export function LandingPage() {
                           </p>
                         </div>
                         <div className="rounded-lg bg-[#0B0D11] border border-white/[0.08] p-2.5">
-                          <p className="text-[11px] text-[#9AA5B4]">Spent so far</p>
+                          <p className="text-[11px] text-[#9AA5B4]">Spent</p>
                           <p className="mt-1 font-mono tabular-nums text-xs sm:text-sm font-semibold text-[#00D084]">
                             ₹22,196
                           </p>
@@ -348,7 +346,7 @@ export function LandingPage() {
                       </div>
 
                       <p className="text-[11px] text-[#8B95A5]">
-                        Sample Family preview · All rupee math verified in code
+                        Numbers calculated in code, not by AI.
                       </p>
                     </div>
                   </div>
@@ -361,11 +359,12 @@ export function LandingPage() {
         {/* Three Dedicated Profile Login Sections: Student, Newly Married, Family */}
         <section id="login-sections" className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-12 pb-16">
           <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-bold text-white">Sign In by Life Stage</h2>
-              <p className="mt-1 text-sm text-[#9AA5B4]">
-                Choose Student, Newly Married, or Family here — your selected persona stays locked across all screens until you return to this login page.
-              </p>
+            <div className="flex items-center gap-2">
+              <h2 className="text-xl sm:text-2xl font-bold text-white">Sign In by Stage</h2>
+              <InfoTip
+                label="Profile selection info"
+                text="Your chosen stage stays active across all tabs until you switch."
+              />
             </div>
 
             {/* Section Switcher Tabs */}
@@ -382,7 +381,7 @@ export function LandingPage() {
                   setActiveTab('student');
                   setFormError(null);
                 }}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                className={`rp-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md cursor-pointer whitespace-nowrap ${
                   activeTab === 'student'
                     ? 'bg-[#00D084] text-[#07140E]'
                     : 'text-[#9AA5B4] hover:text-white'
@@ -399,7 +398,7 @@ export function LandingPage() {
                   setActiveTab('newly_married');
                   setFormError(null);
                 }}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                className={`rp-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md cursor-pointer whitespace-nowrap ${
                   activeTab === 'newly_married'
                     ? 'bg-sky-400 text-[#07140E]'
                     : 'text-[#9AA5B4] hover:text-white'
@@ -416,7 +415,7 @@ export function LandingPage() {
                   setActiveTab('family');
                   setFormError(null);
                 }}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                className={`rp-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md cursor-pointer whitespace-nowrap ${
                   activeTab === 'family'
                     ? 'bg-amber-400 text-[#07140E]'
                     : 'text-[#9AA5B4] hover:text-white'
@@ -437,7 +436,7 @@ export function LandingPage() {
                   id: 'student' as ProfileTab,
                   seed: studentSeed,
                   icon: GraduationCap,
-                  desc: 'Manage monthly allowance, hostel bills, semester fees, and small SIPs.',
+                  desc: 'Allowance, hostel bills, semester fees, small SIPs.',
                   circleClasses:
                     'bg-gradient-to-br from-[#00D084]/25 to-teal-500/10 border-[#00D084]/40 text-[#00D084]',
                   selectedCardClasses:
@@ -448,7 +447,7 @@ export function LandingPage() {
                   id: 'newly_married' as ProfileTab,
                   seed: marriedSeed,
                   icon: Heart,
-                  desc: 'Plan shared rent, holiday trips, health insurance, and 80C tax savings.',
+                  desc: 'Shared rent, trips, insurance, 80C tax savings.',
                   circleClasses:
                     'bg-gradient-to-br from-sky-400/25 to-cyan-500/10 border-sky-400/40 text-sky-400',
                   selectedCardClasses:
@@ -459,7 +458,7 @@ export function LandingPage() {
                   id: 'family' as ProfileTab,
                   seed: familySeed,
                   icon: Users,
-                  desc: 'Track home EMI, kids school fees & details, Diwali budget, and medical savings.',
+                  desc: 'Home EMI, school fees, Diwali, medical savings.',
                   circleClasses:
                     'bg-gradient-to-br from-amber-400/25 to-orange-500/10 border-amber-400/40 text-amber-400',
                   selectedCardClasses:
@@ -567,17 +566,18 @@ export function LandingPage() {
               <div className="p-6 sm:p-7 pt-4 sm:pt-5">
               {activeTab === 'student' && (
                 <form onSubmit={(e) => handleSubmitSection(e, 'student')} className="space-y-5">
-                  <div>
-                    <h3 className="text-lg font-semibold text-white">Student Login</h3>
-                    <p className="mt-1 text-xs text-[#9AA5B4]">
-                      Enter your details or use the ready-made student numbers to start right away.
-                    </p>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-lg font-semibold text-white">Student Setup</h3>
+                    <InfoTip
+                      label="Student setup help"
+                      text="Edit starter figures or sign in right away."
+                    />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label htmlFor="s-name" className="block text-xs font-medium text-[#C2CBD6] mb-1.5">
-                        Your Name
+                        Name
                       </label>
                       <input
                         id="s-name"
@@ -601,7 +601,7 @@ export function LandingPage() {
                     </div>
                     <div>
                       <label htmlFor="s-income" className="block text-xs font-medium text-[#C2CBD6] mb-1.5">
-                        Monthly Allowance / Stipend (₹)
+                        Income (₹)
                       </label>
                       <input
                         id="s-income"
@@ -615,14 +615,14 @@ export function LandingPage() {
                     </div>
                     <div>
                       <label htmlFor="s-email" className="block text-xs font-medium text-[#C2CBD6] mb-1.5">
-                        Email (optional)
+                        Email
                       </label>
                       <input
                         id="s-email"
                         type="email"
                         value={studentEmail}
                         onChange={(e) => setStudentEmail(e.target.value)}
-                        placeholder="aarav@college.edu.in"
+                        placeholder="Optional"
                         className="w-full px-3.5 py-2.5 text-sm bg-[#0B0D11] border border-white/[0.1] rounded-lg text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
                       />
                     </div>
@@ -632,26 +632,27 @@ export function LandingPage() {
 
                   <button
                     type="submit"
-                    className="w-full py-3 px-4 text-sm font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg transition-colors cursor-pointer"
+                    className="rp-btn w-full py-3 px-4 text-sm font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg cursor-pointer"
                   >
-                    Open Student Dashboard
+                    Open Student Plan
                   </button>
                 </form>
               )}
 
               {activeTab === 'newly_married' && (
                 <form onSubmit={(e) => handleSubmitSection(e, 'newly_married')} className="space-y-5">
-                  <div>
-                    <h3 className="text-lg font-semibold text-white">Newly Married Login</h3>
-                    <p className="mt-1 text-xs text-[#8B95A5]">
-                      Set up your joint monthly income and start planning rent, trips, and tax savings together.
-                    </p>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-lg font-semibold text-white">Couple Setup</h3>
+                    <InfoTip
+                      label="Couple setup help"
+                      text="Enter joint monthly income to plan shared rent, trips, and tax savings."
+                    />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label htmlFor="m-name" className="block text-xs font-medium text-[#C2CBD6] mb-1.5">
-                        Couple Names
+                        Names
                       </label>
                       <input
                         id="m-name"
@@ -675,7 +676,7 @@ export function LandingPage() {
                     </div>
                     <div>
                       <label htmlFor="m-income" className="block text-xs font-medium text-[#C2CBD6] mb-1.5">
-                        Combined Monthly Income (₹)
+                        Income (₹)
                       </label>
                       <input
                         id="m-income"
@@ -689,14 +690,14 @@ export function LandingPage() {
                     </div>
                     <div>
                       <label htmlFor="m-email" className="block text-xs font-medium text-[#C2CBD6] mb-1.5">
-                        Email (optional)
+                        Email
                       </label>
                       <input
                         id="m-email"
                         type="email"
                         value={marriedEmail}
                         onChange={(e) => setMarriedEmail(e.target.value)}
-                        placeholder="rohan.meera@email.com"
+                        placeholder="Optional"
                         className="w-full px-3.5 py-2.5 text-sm bg-[#0B0D11] border border-white/[0.1] rounded-lg text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
                       />
                     </div>
@@ -706,27 +707,28 @@ export function LandingPage() {
 
                   <button
                     type="submit"
-                    className="w-full py-3 px-4 text-sm font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg transition-colors cursor-pointer"
+                    className="rp-btn w-full py-3 px-4 text-sm font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg cursor-pointer"
                   >
-                    Open Newly Married Dashboard
+                    Open Couple Plan
                   </button>
                 </form>
               )}
 
               {activeTab === 'family' && (
                 <div className="space-y-5">
-                  <div>
-                    <h3 className="text-lg font-semibold text-white">Family Login & Child Details</h3>
-                    <p className="mt-1 text-xs text-[#8B95A5]">
-                      Add parent income and your children&apos;s school fees so your family budget and Co-Pilot calculations stay accurate.
-                    </p>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-lg font-semibold text-white">Family Setup</h3>
+                    <InfoTip
+                      label="Family setup help"
+                      text="Add income and kids' school fees for live family calculations."
+                    />
                   </div>
 
                   <form onSubmit={(e) => handleSubmitSection(e, 'family')} className="space-y-5">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label htmlFor="f-name" className="block text-xs font-medium text-[#C2CBD6] mb-1.5">
-                          Parent / Family Name
+                          Family Name
                         </label>
                         <input
                           id="f-name"
@@ -750,7 +752,7 @@ export function LandingPage() {
                       </div>
                       <div>
                         <label htmlFor="f-income" className="block text-xs font-medium text-[#C2CBD6] mb-1.5">
-                          Monthly Family Income (₹)
+                          Income (₹)
                         </label>
                         <input
                           id="f-income"
@@ -764,14 +766,14 @@ export function LandingPage() {
                       </div>
                       <div>
                         <label htmlFor="f-email" className="block text-xs font-medium text-[#C2CBD6] mb-1.5">
-                          Email (optional)
+                          Email
                         </label>
                         <input
                           id="f-email"
                           type="email"
                           value={familyEmail}
                           onChange={(e) => setFamilyEmail(e.target.value)}
-                          placeholder="family@email.com"
+                          placeholder="Optional"
                           className="w-full px-3.5 py-2.5 text-sm bg-[#0B0D11] border border-white/[0.1] rounded-lg text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
                         />
                       </div>
@@ -780,18 +782,19 @@ export function LandingPage() {
                     {/* Editable Children List inside Family Login Section */}
                     <div className="pt-4 border-t border-white/[0.08] space-y-3">
                       <div className="flex items-center justify-between gap-2">
-                        <div>
-                          <div className="text-xs font-semibold text-white">
-                            Children Details ({familyChildren.length})
-                          </div>
-                          <div className="text-[11px] text-[#8B95A5]">
-                            You can also add or edit children anytime inside the dashboard.
-                          </div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-xs font-semibold text-white">
+                            Children ({familyChildren.length})
+                          </span>
+                          <InfoTip
+                            label="Children fees help"
+                            text="Edit children anytime inside Monthly Summary."
+                          />
                         </div>
                         <button
                           type="button"
                           onClick={() => setShowAddChild((v) => !v)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#00D084] bg-[#0B0D11] hover:bg-[#171B1F] border border-[#00D084]/40 rounded-lg cursor-pointer"
+                          className="rp-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#00D084] bg-[#0B0D11] hover:bg-[#171B1F] border border-[#00D084]/40 rounded-lg cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>Add Child</span>
@@ -811,7 +814,7 @@ export function LandingPage() {
                                   Age {child.age} · {child.schoolClass}
                                 </span>
                                 <div className="text-[11px] text-[#9AA5B4] font-mono tabular-nums mt-0.5">
-                                  Yearly fee {formatINR(child.annualFee)} · Monthly {formatINR(child.monthlyCost)}
+                                  Fee {formatINR(child.annualFee)}/yr · {formatINR(child.monthlyCost)}/mo
                                 </div>
                               </div>
                               <button
@@ -827,7 +830,7 @@ export function LandingPage() {
                         </div>
                       ) : (
                         <p className="text-xs text-[#7E8898]">
-                          No children added yet. Click &quot;Add Child&quot; above if you want to include school fees.
+                          No children added yet.
                         </p>
                       )}
 
@@ -838,7 +841,8 @@ export function LandingPage() {
                               type="text"
                               value={childName}
                               onChange={(e) => setChildName(e.target.value)}
-                              placeholder="Child Name"
+                              placeholder="Name"
+                              aria-label="Child Name"
                               className="px-3 py-2 text-xs bg-[#121517] border border-white/[0.1] rounded-md text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
                             />
                             <input
@@ -848,13 +852,15 @@ export function LandingPage() {
                               value={childAge}
                               onChange={(e) => setChildAge(e.target.value)}
                               placeholder="Age"
+                              aria-label="Child Age"
                               className="px-3 py-2 text-xs font-mono tabular-nums bg-[#121517] border border-white/[0.1] rounded-md text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
                             />
                             <input
                               type="text"
                               value={childClass}
                               onChange={(e) => setChildClass(e.target.value)}
-                              placeholder="Class (e.g. Class 5)"
+                              placeholder="Class"
+                              aria-label="School Class"
                               className="px-3 py-2 text-xs bg-[#121517] border border-white/[0.1] rounded-md text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
                             />
                           </div>
@@ -864,7 +870,8 @@ export function LandingPage() {
                               min={0}
                               value={childFee}
                               onChange={(e) => setChildFee(e.target.value)}
-                              placeholder="Yearly School Fee (₹)"
+                              placeholder="Yearly Fee (₹)"
+                              aria-label="Yearly School Fee"
                               className="px-3 py-2 text-xs font-mono tabular-nums bg-[#121517] border border-white/[0.1] rounded-md text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
                             />
                             <input
@@ -872,7 +879,8 @@ export function LandingPage() {
                               min={0}
                               value={childMonthly}
                               onChange={(e) => setChildMonthly(e.target.value)}
-                              placeholder="Monthly Bus / Tuition (₹)"
+                              placeholder="Monthly Cost (₹)"
+                              aria-label="Monthly Child Cost"
                               className="px-3 py-2 text-xs font-mono tabular-nums bg-[#121517] border border-white/[0.1] rounded-md text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
                             />
                           </div>
@@ -880,7 +888,7 @@ export function LandingPage() {
                             <button
                               type="button"
                               onClick={handleAddChild}
-                              className="px-3 py-1.5 text-xs font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-md cursor-pointer"
+                              className="rp-btn px-3 py-1.5 text-xs font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-md cursor-pointer"
                             >
                               Save Child
                             </button>
@@ -900,9 +908,9 @@ export function LandingPage() {
 
                     <button
                       type="submit"
-                      className="w-full py-3 px-4 text-sm font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg transition-colors cursor-pointer"
+                      className="rp-btn w-full py-3 px-4 text-sm font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg cursor-pointer"
                     >
-                      Open Family Dashboard
+                      Open Family Plan
                     </button>
                   </form>
                 </div>
@@ -915,21 +923,21 @@ export function LandingPage() {
         {/* 4-Capability Feature Strip with Consistent Gradient Icon Tiles */}
         <section id="features" className="border-t border-white/[0.08] py-14">
           <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
-            <h2 className="text-xl sm:text-2xl font-bold text-white mb-6">Everything you can do inside</h2>
+            <h2 className="text-xl sm:text-2xl font-bold text-white mb-6">Core Capabilities</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              <div className="bg-[#121517] border border-white/[0.08] rounded-xl p-5 space-y-3.5 transition-colors hover:border-white/[0.16]">
+              <div className="rp-card bg-[#121517] border border-white/[0.08] rounded-xl p-5 space-y-3">
                 <div
                   aria-hidden="true"
                   className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#00D084]/25 to-emerald-500/5 border border-[#00D084]/35 flex items-center justify-center"
                 >
                   <Calculator className="w-5 h-5 text-[#00D084]" />
                 </div>
-                <h3 className="text-sm font-semibold text-white">Daily Spending Limit</h3>
-                <p className="text-xs text-[#A3AEBD] leading-relaxed">
-                  Add or delete bills and spending anytime. See your daily safe limit update live.
+                <h3 className="text-sm font-semibold text-white">Daily Spend Limit</h3>
+                <p className="text-xs text-[#A3AEBD]">
+                  Live safe daily rupee allowance.
                 </p>
               </div>
-              <div className="bg-[#121517] border border-white/[0.08] rounded-xl p-5 space-y-3.5 transition-colors hover:border-white/[0.16]">
+              <div className="rp-card bg-[#121517] border border-white/[0.08] rounded-xl p-5 space-y-3">
                 <div
                   aria-hidden="true"
                   className="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400/25 to-cyan-500/5 border border-sky-400/35 flex items-center justify-center"
@@ -937,32 +945,32 @@ export function LandingPage() {
                   <CalendarRange className="w-5 h-5 text-sky-400" />
                 </div>
                 <h3 className="text-sm font-semibold text-white">Yearly Bills Planner</h3>
-                <p className="text-xs text-[#A3AEBD] leading-relaxed">
-                  Add school fees, Diwali, travel, or insurance and save a small amount each month.
+                <p className="text-xs text-[#A3AEBD]">
+                  Split annual bills into monthly funds.
                 </p>
               </div>
-              <div className="bg-[#121517] border border-white/[0.08] rounded-xl p-5 space-y-3.5 transition-colors hover:border-white/[0.16]">
+              <div className="rp-card bg-[#121517] border border-white/[0.08] rounded-xl p-5 space-y-3">
                 <div
                   aria-hidden="true"
                   className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400/25 to-orange-500/5 border border-amber-400/35 flex items-center justify-center"
                 >
                   <TrendingUp className="w-5 h-5 text-amber-400" />
                 </div>
-                <h3 className="text-sm font-semibold text-white">Simple Investing Guide</h3>
-                <p className="text-xs text-[#A3AEBD] leading-relaxed">
-                  Check your 6-month emergency fund and test 1, 3, 5, and 10-year SIP growth.
+                <h3 className="text-sm font-semibold text-white">Investing Guide</h3>
+                <p className="text-xs text-[#A3AEBD]">
+                  Backup goal and 1–10Y SIP math.
                 </p>
               </div>
-              <div className="bg-[#121517] border border-white/[0.08] rounded-xl p-5 space-y-3.5 transition-colors hover:border-white/[0.16]">
+              <div className="rp-card bg-[#121517] border border-white/[0.08] rounded-xl p-5 space-y-3">
                 <div
                   aria-hidden="true"
                   className="w-11 h-11 rounded-xl bg-gradient-to-br from-teal-400/25 to-[#00D084]/5 border border-teal-400/35 flex items-center justify-center"
                 >
                   <MessageSquareText className="w-5 h-5 text-teal-300" />
                 </div>
-                <h3 className="text-sm font-semibold text-white">Grounded AI Co-Pilot</h3>
-                <p className="text-xs text-[#A3AEBD] leading-relaxed">
-                  Ask about EMIs, hidden no-cost EMI fees, and goals — powered by Amazon Bedrock with verified engine math.
+                <h3 className="text-sm font-semibold text-white">Grounded Co-Pilot</h3>
+                <p className="text-xs text-[#A3AEBD]">
+                  Code math in plain English.
                 </p>
               </div>
             </div>
@@ -973,9 +981,9 @@ export function LandingPage() {
         <section id="how-it-works" className="border-t border-white/[0.08] py-14">
           <div className="max-w-[1240px] mx-auto px-4 sm:px-6 space-y-6">
             <div className="max-w-2xl">
-              <h2 className="text-xl sm:text-2xl font-bold text-white">How grounded AI works</h2>
+              <h2 className="text-xl sm:text-2xl font-bold text-white">How Grounded AI Works</h2>
               <p className="mt-1 text-sm text-[#9AA5B4]">
-                Every rupee calculation happens deterministically in code before Amazon Bedrock ever writes a sentence.
+                Numbers calculated in code, not by AI.
               </p>
             </div>
 
@@ -999,8 +1007,7 @@ export function LandingPage() {
                 <circle cx="42" cy="48" r="14" fill="rgba(56,189,248,0.15)" stroke="rgba(56,189,248,0.45)" strokeWidth="1" />
                 <text x="42" y="53" textAnchor="middle" fill="#38BDF8" fontSize="13" fontWeight="700" fontFamily="JetBrains Mono, monospace">1</text>
                 <text x="68" y="53" fill="#FFFFFF" fontSize="17" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">Your numbers</text>
-                <text x="28" y="88" fill="#A3AEBD" fontSize="13" fontFamily="DM Sans, sans-serif">Monthly income, fixed bills,</text>
-                <text x="28" y="109" fill="#A3AEBD" fontSize="13" fontFamily="DM Sans, sans-serif">school fees &amp; EMIs in ₹</text>
+                <text x="28" y="92" fill="#A3AEBD" fontSize="13" fontFamily="DM Sans, sans-serif">Income, bills, fees in ₹</text>
 
                 {/* Arrow 1 -> 2 */}
                 <line x1="286" y1="78" x2="328" y2="78" stroke="#00D084" strokeWidth="2" strokeDasharray="4 4" />
@@ -1011,8 +1018,7 @@ export function LandingPage() {
                 <circle cx="378" cy="48" r="14" fill="rgba(0,208,132,0.18)" stroke="rgba(0,208,132,0.55)" strokeWidth="1" />
                 <text x="378" y="53" textAnchor="middle" fill="#00D084" fontSize="13" fontWeight="700" fontFamily="JetBrains Mono, monospace">2</text>
                 <text x="404" y="53" fill="#FFFFFF" fontSize="17" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">Verified math in code</text>
-                <text x="364" y="88" fill="#B8C4D4" fontSize="13" fontFamily="DM Sans, sans-serif">Deterministic daily spend limit,</text>
-                <text x="364" y="109" fill="#B8C4D4" fontSize="13" fontFamily="DM Sans, sans-serif">sinking funds &amp; SIP fact sheet</text>
+                <text x="364" y="92" fill="#B8C4D4" fontSize="13" fontFamily="DM Sans, sans-serif">Daily limit &amp; SIP fact sheet</text>
 
                 {/* Arrow 2 -> 3 */}
                 <line x1="626" y1="78" x2="668" y2="78" stroke="#00D084" strokeWidth="2" strokeDasharray="4 4" />
@@ -1024,8 +1030,7 @@ export function LandingPage() {
                 <text x="718" y="53" textAnchor="middle" fill="#FBBF24" fontSize="13" fontWeight="700" fontFamily="JetBrains Mono, monospace">3</text>
                 <text x="742" y="48" fill="#FFFFFF" fontSize="16" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">Bedrock explains</text>
                 <text x="742" y="68" fill="#00D084" fontSize="14" fontWeight="600" fontFamily="Plus Jakarta Sans, sans-serif">in plain English</text>
-                <text x="704" y="98" fill="#A3AEBD" fontSize="13" fontFamily="DM Sans, sans-serif">Clear, jargon-free guidance with</text>
-                <text x="704" y="118" fill="#A3AEBD" fontSize="13" fontFamily="DM Sans, sans-serif">zero hallucinated numbers</text>
+                <text x="704" y="102" fill="#A3AEBD" fontSize="13" fontFamily="DM Sans, sans-serif">Zero hallucinated numbers</text>
               </svg>
             </div>
 
@@ -1042,7 +1047,7 @@ export function LandingPage() {
                 <circle cx="34" cy="36" r="13" fill="rgba(56,189,248,0.15)" stroke="rgba(56,189,248,0.45)" strokeWidth="1" />
                 <text x="34" y="41" textAnchor="middle" fill="#38BDF8" fontSize="13" fontWeight="700" fontFamily="JetBrains Mono, monospace">1</text>
                 <text x="58" y="41" fill="#FFFFFF" fontSize="16" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">Your numbers</text>
-                <text x="22" y="72" fill="#A3AEBD" fontSize="13" fontFamily="DM Sans, sans-serif">Monthly income, bills, school fees &amp; EMIs</text>
+                <text x="22" y="72" fill="#A3AEBD" fontSize="13" fontFamily="DM Sans, sans-serif">Income, bills, fees in ₹</text>
 
                 {/* Arrow 1 -> 2 */}
                 <line x1="170" y1="104" x2="170" y2="128" stroke="#00D084" strokeWidth="2" strokeDasharray="4 4" />
@@ -1053,7 +1058,7 @@ export function LandingPage() {
                 <circle cx="34" cy="168" r="13" fill="rgba(0,208,132,0.18)" stroke="rgba(0,208,132,0.55)" strokeWidth="1" />
                 <text x="34" y="173" textAnchor="middle" fill="#00D084" fontSize="13" fontWeight="700" fontFamily="JetBrains Mono, monospace">2</text>
                 <text x="58" y="173" fill="#FFFFFF" fontSize="16" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">Verified math in code</text>
-                <text x="22" y="204" fill="#B8C4D4" fontSize="13" fontFamily="DM Sans, sans-serif">Deterministic daily limit &amp; sinking funds</text>
+                <text x="22" y="204" fill="#B8C4D4" fontSize="13" fontFamily="DM Sans, sans-serif">Daily limit &amp; SIP fact sheet</text>
 
                 {/* Arrow 2 -> 3 */}
                 <line x1="170" y1="236" x2="170" y2="260" stroke="#00D084" strokeWidth="2" strokeDasharray="4 4" />
@@ -1064,7 +1069,7 @@ export function LandingPage() {
                 <circle cx="34" cy="300" r="13" fill="rgba(245,158,11,0.16)" stroke="rgba(245,158,11,0.45)" strokeWidth="1" />
                 <text x="34" y="305" textAnchor="middle" fill="#FBBF24" fontSize="13" fontWeight="700" fontFamily="JetBrains Mono, monospace">3</text>
                 <text x="58" y="305" fill="#FFFFFF" fontSize="16" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">Bedrock explains in plain English</text>
-                <text x="22" y="338" fill="#A3AEBD" fontSize="13" fontFamily="DM Sans, sans-serif">Simple answers with zero AI math guesses</text>
+                <text x="22" y="338" fill="#A3AEBD" fontSize="13" fontFamily="DM Sans, sans-serif">Zero hallucinated numbers</text>
               </svg>
             </div>
           </div>
@@ -1091,29 +1096,32 @@ export function LandingPage() {
               </div>
               <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-center space-y-5">
                 <div>
-                  <p className="text-xs font-medium text-[#00D084]">Designed for Indian households</p>
+                  <p className="text-xs font-medium text-[#00D084]">Indian households</p>
                   <h2 className="mt-1.5 text-xl sm:text-2xl font-bold text-white">
-                    Calm clarity before every rupee leaves your account.
+                    Clarity Before Every Rupee
                   </h2>
                 </div>
-                <div className="space-y-3 text-sm text-[#A3AEBD]">
-                  <p>
-                    <span className="font-semibold text-white">01. Daily safe spending limit</span> — Know what is truly free to spend today after rent, EMIs, and savings.
-                  </p>
-                  <p>
-                    <span className="font-semibold text-white">02. Zero festival or school-fee shocks</span> — Break big yearly expenses into effortless monthly sinking funds.
-                  </p>
-                  <p>
-                    <span className="font-semibold text-white">03. Category-only investing</span> — Compare PPF, Sukanya Samriddhi, and Index SIPs without commercial bias.
-                  </p>
-                </div>
+                <ul className="space-y-2.5 text-sm text-[#A3AEBD]">
+                  <li>
+                    <span className="font-mono text-[#00D084] mr-2">01</span>
+                    Daily limit after bills and savings.
+                  </li>
+                  <li>
+                    <span className="font-mono text-[#00D084] mr-2">02</span>
+                    Monthly funds for annual spikes.
+                  </li>
+                  <li>
+                    <span className="font-mono text-[#00D084] mr-2">03</span>
+                    Category comparisons with zero product bias.
+                  </li>
+                </ul>
                 <div className="pt-1">
                   <button
                     type="button"
                     onClick={() => enterDemo('student')}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    className="rp-btn inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
-                    <span>Try the Live Demo</span>
+                    <span>Enter Live Demo</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -1125,8 +1133,8 @@ export function LandingPage() {
 
       <footer className="border-t border-white/[0.08] py-6">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#8B95A5]">
-          <span>RupeePilot · Simple Indian Money Planner</span>
-          <span>For learning only — not registered investment advice.</span>
+          <span>RupeePilot · Numbers calculated in code, not by AI.</span>
+          <span>Educational guidance, not investment advice.</span>
         </div>
       </footer>
     </div>

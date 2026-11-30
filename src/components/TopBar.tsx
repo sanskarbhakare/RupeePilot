@@ -5,7 +5,7 @@ import { isApiConfigured } from '../services/api.js';
 
 const NAV_ITEMS: { id: ActiveScreen; label: string }[] = [
   { id: 'overview', label: 'Monthly Summary' },
-  { id: 'advice', label: 'Smart Advice' },
+  { id: 'advice', label: 'Money Plan' },
   { id: 'yearly', label: 'Yearly Bills' },
   { id: 'investments', label: 'Save & Invest' },
 ];
@@ -97,17 +97,17 @@ export function TopBar() {
           <button
             type="button"
             onClick={exitToLanding}
-            title="Return to login page to select a different persona"
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#C2CBD6] hover:text-white bg-[#121517] hover:bg-[#1A1F24] border border-white/[0.08] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D084]"
+            title="Return to profile selection"
+            className="rp-btn inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#C2CBD6] hover:text-white bg-[#121517] hover:bg-[#1A1F24] border border-white/[0.08] rounded-lg whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D084]"
           >
             <LogOut className="w-3.5 h-3.5 shrink-0" />
-            <span>Change Profile</span>
+            <span>Switch Profile</span>
           </button>
 
           <button
             type="button"
             onClick={() => setCopilotOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="rp-btn inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <MessageSquareText className="w-4 h-4 shrink-0" />
             <span>Ask Co-Pilot</span>

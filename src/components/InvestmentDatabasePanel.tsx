@@ -19,6 +19,7 @@ import {
   computeIllustrativeHorizons,
 } from '../data/investmentDatabase.js';
 import { formatINR, formatINRCompact } from '../engine/finance.js';
+import { InfoTip } from './InfoTip';
 
 const CALC_RATES = [7.1, 8, 10, 12];
 
@@ -43,6 +44,7 @@ export function InvestmentDatabasePanel() {
   const [fixedOnly, setFixedOnly] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [showSources, setShowSources] = useState(false);
+  const [showRules, setShowRules] = useState(false);
 
   // Example monthly contribution & rate for illustrative 1Y/3Y/5Y/10Y columns
   const defaultMonthlyExample =
@@ -217,49 +219,72 @@ export function InvestmentDatabasePanel() {
     <section className="bg-[#121517] border border-white/[0.08] rounded-xl p-6 space-y-6">
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-        <div className="space-y-1.5">
+        <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs text-[#00D084] font-medium">
             <Database className="w-4 h-4 shrink-0" />
             <span>
-              {persona.name} Research Database · Snapshot {db.snapshotDate}
+              {persona.name} · As of {db.snapshotDate} · Official sources
             </span>
           </div>
-          <h2 className="text-xl font-bold text-white">{db.title}</h2>
-          <p className="text-xs sm:text-sm text-[#9AA5B4] max-w-3xl leading-relaxed">
-            {db.subtitle}
-          </p>
+          <div className="flex items-center gap-2">
+            <h2 className="text-xl font-bold text-white">Verified Options</h2>
+            <InfoTip label="Database details" text={db.subtitle} />
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => setShowAddForm((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            className="rp-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-lg cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Add Custom Option</span>
+            <span>Add Option</span>
           </button>
           <button
             type="button"
             onClick={() => setShowSources((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#D8DEE6] bg-[#1A1F24] hover:bg-[#232A31] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            aria-expanded={showSources}
+            className="rp-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#D8DEE6] bg-[#1A1F24] hover:bg-[#232A31] rounded-lg cursor-pointer whitespace-nowrap"
           >
             <BookOpen className="w-3.5 h-3.5" />
-            <span>Official Sources ({db.sources.length})</span>
+            <span>View Sources ({db.sources.length})</span>
           </button>
         </div>
       </div>
 
-      {/* Key Profile Rules Strip */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        {db.keyNotes.map((note: string, idx: number) => (
-          <div
-            key={idx}
-            className="bg-[#0B0D11] border border-white/[0.06] rounded-lg px-4 py-3 text-xs text-[#C2CBD6] leading-relaxed"
+      {/* Key Profile Rules (Collapsed by default) */}
+      <div className="bg-[#0B0D11] border border-white/[0.06] rounded-xl px-4 py-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-medium text-[#C2CBD6]">
+            {persona.name} Key Rules ({db.keyNotes.length})
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowRules((v) => !v)}
+            aria-expanded={showRules}
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#00D084] hover:underline cursor-pointer"
           >
-            {note}
+            <span>{showRules ? 'Hide' : 'Learn more'}</span>
+            {showRules ? (
+              <ChevronUp className="w-3.5 h-3.5" />
+            ) : (
+              <ChevronDown className="w-3.5 h-3.5" />
+            )}
+          </button>
+        </div>
+        {showRules && (
+          <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
+            {db.keyNotes.map((note: string, idx: number) => (
+              <div
+                key={idx}
+                className="bg-[#121517] border border-white/[0.06] rounded-lg px-3.5 py-2.5 text-xs text-[#C2CBD6] leading-relaxed"
+              >
+                {note}
+              </div>
+            ))}
           </div>
-        ))}
+        )}
       </div>
 
       {/* Profile-Specific Contribution Calculator */}
@@ -268,23 +293,20 @@ export function InvestmentDatabasePanel() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Heart className="w-4 h-4 text-[#00D084]" />
-              <div>
-                <h3 className="text-sm font-semibold text-white">
-                  Couple Goal Contribution Calculator (Spouse A + Spouse B)
-                </h3>
-                <p className="text-xs text-[#8B95A5]">
-                  Type each partner&apos;s monthly saving to see your joint growth (math example only).
-                </p>
-              </div>
+              <h3 className="text-sm font-semibold text-white">Couple Simulator</h3>
+              <InfoTip
+                label="Couple simulator info"
+                text="Enter monthly savings for Spouse A and B to project joint growth."
+              />
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] text-[#8B95A5]">Example rate:</span>
+              <span className="text-[11px] text-[#8B95A5]">Rate</span>
               {CALC_RATES.map((r) => (
                 <button
                   key={r}
                   type="button"
                   onClick={() => setExampleRate(r)}
-                  className={`px-2.5 py-1 text-xs font-mono tabular-nums rounded cursor-pointer ${
+                  className={`rp-btn px-2.5 py-1 text-xs font-mono tabular-nums rounded cursor-pointer ${
                     exampleRate === r
                       ? 'bg-[#00D084] text-[#07140E] font-semibold'
                       : 'bg-[#121517] text-[#9AA5B4] hover:text-white border border-white/[0.08]'
@@ -299,7 +321,7 @@ export function InvestmentDatabasePanel() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label htmlFor="spouse-a-in" className="block text-xs text-[#9AA5B4] mb-1">
-                Spouse A Monthly (₹)
+                Spouse A
               </label>
               <input
                 id="spouse-a-in"
@@ -313,7 +335,7 @@ export function InvestmentDatabasePanel() {
             </div>
             <div>
               <label htmlFor="spouse-b-in" className="block text-xs text-[#9AA5B4] mb-1">
-                Spouse B Monthly (₹)
+                Spouse B
               </label>
               <input
                 id="spouse-b-in"
@@ -326,30 +348,34 @@ export function InvestmentDatabasePanel() {
               />
             </div>
             <div className="bg-[#121517] border border-white/[0.08] rounded-lg px-3.5 py-2 flex flex-col justify-center">
-              <span className="text-[11px] text-[#8B95A5]">Combined Monthly / Yearly</span>
-              <span className="font-mono tabular-nums text-sm font-bold text-[#00D084] mt-0.5">
+              <span className="font-mono tabular-nums text-sm font-bold text-[#00D084]">
                 {formatINR(coupleCalc.combined)}/mo · {formatINR(coupleCalc.annual)}/yr
               </span>
+              <span className="text-[11px] text-[#8B95A5] mt-0.5">Combined</span>
             </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
             {[
-              { label: '1 Year', val: coupleCalc.horizons.y1 },
-              { label: '3 Years', val: coupleCalc.horizons.y3 },
-              { label: '5 Years', val: coupleCalc.horizons.y5 },
-              { label: '10 Years', val: coupleCalc.horizons.y10 },
+              { label: '1Y', val: coupleCalc.horizons.y1 },
+              { label: '3Y', val: coupleCalc.horizons.y3 },
+              { label: '5Y', val: coupleCalc.horizons.y5 },
+              { label: '10Y', val: coupleCalc.horizons.y10 },
             ].map((h) => (
-              <div key={h.label} className="bg-[#121517] border border-white/[0.06] rounded-lg p-3">
-                <div className="text-[11px] text-[#8B95A5]">After {h.label} ({exampleRate}%)</div>
-                <div className="mt-1 font-mono tabular-nums text-base font-bold text-white">
+              <div key={h.label} className="rp-card bg-[#121517] border border-white/[0.06] rounded-lg p-3">
+                <div className="font-mono tabular-nums text-base font-bold text-white">
                   {formatINR(h.val)}
                 </div>
-                {h.val >= 1e5 && (
-                  <div className="text-[11px] font-mono tabular-nums text-[#00D084]">
-                    {formatINRCompact(h.val)}
-                  </div>
-                )}
+                <div className="mt-0.5 flex items-center justify-between text-[11px] text-[#8B95A5]">
+                  <span>
+                    {h.label} @ {exampleRate}%
+                  </span>
+                  {h.val >= 1e5 && (
+                    <span className="font-mono tabular-nums text-[#00D084]">
+                      {formatINRCompact(h.val)}
+                    </span>
+                  )}
+                </div>
               </div>
             ))}
           </div>
@@ -361,23 +387,20 @@ export function InvestmentDatabasePanel() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4 text-[#00D084]" />
-              <div>
-                <h3 className="text-sm font-semibold text-white">
-                  Family Child-Goal Contribution Calculator (1st, 2nd &amp; 3rd Child)
-                </h3>
-                <p className="text-xs text-[#8B95A5]">
-                  Plan separate monthly savings for up to 3 children (educational {exampleRate}% example).
-                </p>
-              </div>
+              <h3 className="text-sm font-semibold text-white">Child Goal Simulator</h3>
+              <InfoTip
+                label="Child goal simulator info"
+                text={`Monthly savings projections for up to 3 children at ${exampleRate}%.`}
+              />
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] text-[#8B95A5]">Example rate:</span>
+              <span className="text-[11px] text-[#8B95A5]">Rate</span>
               {CALC_RATES.map((r) => (
                 <button
                   key={r}
                   type="button"
                   onClick={() => setExampleRate(r)}
-                  className={`px-2.5 py-1 text-xs font-mono tabular-nums rounded cursor-pointer ${
+                  className={`rp-btn px-2.5 py-1 text-xs font-mono tabular-nums rounded cursor-pointer ${
                     exampleRate === r
                       ? 'bg-[#00D084] text-[#07140E] font-semibold'
                       : 'bg-[#121517] text-[#9AA5B4] hover:text-white border border-white/[0.08]'
@@ -392,7 +415,7 @@ export function InvestmentDatabasePanel() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label htmlFor="child1-in" className="block text-xs text-[#9AA5B4] mb-1">
-                {familyCalc.children[0].label} Monthly (₹)
+                {familyCalc.children[0].label}
               </label>
               <input
                 id="child1-in"
@@ -406,7 +429,7 @@ export function InvestmentDatabasePanel() {
             </div>
             <div>
               <label htmlFor="child2-in" className="block text-xs text-[#9AA5B4] mb-1">
-                {familyCalc.children[1].label} Monthly (₹)
+                {familyCalc.children[1].label}
               </label>
               <input
                 id="child2-in"
@@ -420,7 +443,7 @@ export function InvestmentDatabasePanel() {
             </div>
             <div>
               <label htmlFor="child3-in" className="block text-xs text-[#9AA5B4] mb-1">
-                {familyCalc.children[2].label} Monthly (₹)
+                {familyCalc.children[2].label}
               </label>
               <input
                 id="child3-in"
@@ -438,12 +461,12 @@ export function InvestmentDatabasePanel() {
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-white/[0.08] text-[#8B95A5]">
-                  <th className="py-2 pr-3 font-medium">Child Slot</th>
+                  <th className="py-2 pr-3 font-medium">Child</th>
                   <th className="py-2 px-3 font-medium text-right">Monthly</th>
-                  <th className="py-2 px-3 font-medium text-right">1 Year</th>
-                  <th className="py-2 px-3 font-medium text-right">3 Years</th>
-                  <th className="py-2 px-3 font-medium text-right">5 Years</th>
-                  <th className="py-2 pl-3 font-medium text-right">10 Years</th>
+                  <th className="py-2 px-3 font-medium text-right">1Y</th>
+                  <th className="py-2 px-3 font-medium text-right">3Y</th>
+                  <th className="py-2 px-3 font-medium text-right">5Y</th>
+                  <th className="py-2 pl-3 font-medium text-right">10Y</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.06] font-mono tabular-nums">
@@ -460,7 +483,7 @@ export function InvestmentDatabasePanel() {
                   </tr>
                 ))}
                 <tr className="bg-[#121517] font-semibold">
-                  <td className="py-2.5 pr-3 pl-2 font-sans text-white">Total Family Savings</td>
+                  <td className="py-2.5 pr-3 pl-2 font-sans text-white">Total</td>
                   <td className="py-2.5 px-3 text-right text-[#00D084]">
                     {formatINR(familyCalc.totalMonthly)}
                   </td>
@@ -483,7 +506,7 @@ export function InvestmentDatabasePanel() {
             <GraduationCap className="w-4 h-4 text-[#00D084] shrink-0" />
             <div>
               <div className="text-sm font-semibold text-white">
-                Student Monthly Example ({formatINR(exampleMonthly)}/mo at {exampleRate}%)
+                {formatINR(exampleMonthly)}/mo @ {exampleRate}%
               </div>
               <div className="text-xs text-[#8B95A5]">
                 1Y: <span className="font-mono tabular-nums text-white">{formatINR(sharedHorizons.y1)}</span> ·{' '}
@@ -499,7 +522,7 @@ export function InvestmentDatabasePanel() {
                 key={amt}
                 type="button"
                 onClick={() => setExampleMonthly(amt)}
-                className={`px-3 py-1.5 text-xs font-mono tabular-nums rounded-md cursor-pointer ${
+                className={`rp-btn px-3 py-1.5 text-xs font-mono tabular-nums rounded-md cursor-pointer ${
                   exampleMonthly === amt
                     ? 'bg-[#00D084] text-[#07140E] font-semibold'
                     : 'bg-[#121517] text-[#9AA5B4] hover:text-white border border-white/[0.08]'
@@ -518,23 +541,23 @@ export function InvestmentDatabasePanel() {
           onSubmit={handleAddOption}
           className="bg-[#0B0D11] border border-[#00D084]/40 rounded-xl p-4 space-y-3"
         >
-          <div className="text-xs font-semibold text-white">
-            Add Your Own Option to the {persona.name} Database
-          </div>
+          <div className="text-xs font-semibold text-white">Add Option</div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input
               type="text"
               required
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              placeholder="Option Name (e.g. Post Office RD or Gold ETF)"
+              placeholder="Name (e.g. Post Office RD)"
+              aria-label="Option Name"
               className="px-3 py-2 text-xs bg-[#121517] border border-white/[0.1] rounded-lg text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
             />
             <input
               type="text"
               value={newCategory}
               onChange={(e) => setNewCategory(e.target.value)}
-              placeholder="Category (e.g. Bank deposit)"
+              placeholder="Category"
+              aria-label="Category"
               className="px-3 py-2 text-xs bg-[#121517] border border-white/[0.1] rounded-lg text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
             />
             <input
@@ -542,7 +565,8 @@ export function InvestmentDatabasePanel() {
               step="0.05"
               value={newRate}
               onChange={(e) => setNewRate(e.target.value)}
-              placeholder="Fixed Rate % (leave blank if market-linked)"
+              placeholder="Fixed Rate %"
+              aria-label="Fixed Rate"
               className="px-3 py-2 text-xs font-mono tabular-nums bg-[#121517] border border-white/[0.1] rounded-lg text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
             />
           </div>
@@ -551,28 +575,31 @@ export function InvestmentDatabasePanel() {
               type="text"
               value={newMinEntry}
               onChange={(e) => setNewMinEntry(e.target.value)}
-              placeholder="Minimum Entry (e.g. ₹500/mo)"
+              placeholder="Min Entry"
+              aria-label="Min Entry"
               className="px-3 py-2 text-xs bg-[#121517] border border-white/[0.1] rounded-lg text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
             />
             <input
               type="text"
               value={newTenure}
               onChange={(e) => setNewTenure(e.target.value)}
-              placeholder="Tenure / Lock-in"
+              placeholder="Tenure"
+              aria-label="Tenure"
               className="px-3 py-2 text-xs bg-[#121517] border border-white/[0.1] rounded-lg text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
             />
             <input
               type="text"
               value={newNotes}
               onChange={(e) => setNewNotes(e.target.value)}
-              placeholder="Short note or goal fit"
+              placeholder="Short note"
+              aria-label="Notes"
               className="px-3 py-2 text-xs bg-[#121517] border border-white/[0.1] rounded-lg text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
             />
           </div>
           <div className="flex items-center gap-2">
             <button
               type="submit"
-              className="px-4 py-1.5 text-xs font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-md cursor-pointer"
+              className="rp-btn px-4 py-1.5 text-xs font-semibold text-[#07140E] bg-[#00D084] hover:bg-[#00B874] rounded-md cursor-pointer"
             >
               Save Option
             </button>
@@ -603,13 +630,13 @@ export function InvestmentDatabasePanel() {
               setCategoryFilter('ALL');
               setExpandedId(null);
             }}
-            className={`px-4 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+            className={`rp-btn px-4 py-2 text-xs font-semibold rounded-md cursor-pointer whitespace-nowrap ${
               familySubTab === 'child_products'
                 ? 'bg-[#00D084] text-[#07140E]'
                 : 'text-[#9AA5B4] hover:text-white'
             }`}
           >
-            Child-Goal Govt &amp; Category Schemes ({db.childProducts.length})
+            Child Schemes ({db.childProducts.length})
           </button>
           <button
             type="button"
@@ -620,13 +647,13 @@ export function InvestmentDatabasePanel() {
               setCategoryFilter('ALL');
               setExpandedId(null);
             }}
-            className={`px-4 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+            className={`rp-btn px-4 py-2 text-xs font-semibold rounded-md cursor-pointer whitespace-nowrap ${
               familySubTab === 'all_options'
                 ? 'bg-[#00D084] text-[#07140E]'
                 : 'text-[#9AA5B4] hover:text-white'
             }`}
           >
-            All Parent &amp; Child Options ({db.options.length})
+            All Options ({db.options.length})
           </button>
         </div>
       )}
@@ -639,7 +666,8 @@ export function InvestmentDatabasePanel() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={`Search ${rawRows.length} options by name, ID (e.g. PPF, SSA, NPS, Nifty, RD)...`}
+            placeholder={`Search ${rawRows.length} options (PPF, SSA, NPS...)`}
+            aria-label="Search investment options"
             className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-[#0B0D11] border border-white/[0.1] rounded-lg text-white placeholder-[#6E7887] focus:outline-none focus:border-[#00D084]"
           />
         </div>
@@ -660,21 +688,21 @@ export function InvestmentDatabasePanel() {
         <button
           type="button"
           onClick={() => setFixedOnly((v) => !v)}
-          className={`px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+          className={`rp-btn px-3.5 py-2 text-xs font-medium rounded-lg border whitespace-nowrap cursor-pointer ${
             fixedOnly
               ? 'bg-[#00D084]/15 border-[#00D084] text-[#00D084]'
               : 'bg-[#0B0D11] border-white/[0.1] text-[#C2CBD6] hover:text-white'
           }`}
         >
-          Official Fixed Rates ({fixedCount})
+          Filter Fixed ({fixedCount})
         </button>
       </div>
 
       {/* Results Count */}
       <div className="flex items-center justify-between text-xs text-[#8B95A5]">
         <span>
-          Showing <strong className="text-white font-mono tabular-nums">{filteredRows.length}</strong> of{' '}
-          <span className="font-mono tabular-nums">{rawRows.length}</span> entries · Click any row for full rules &amp; 1Y–10Y examples
+          <strong className="text-white font-mono tabular-nums">{filteredRows.length}</strong> /{' '}
+          <span className="font-mono tabular-nums">{rawRows.length}</span> entries · Official rates as of {db.snapshotDate}
         </span>
       </div>
 
@@ -685,10 +713,10 @@ export function InvestmentDatabasePanel() {
             <thead className="sticky top-0 z-10 bg-[#121517] border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-[#8B95A5]">
               <tr>
                 <th className="py-3 pl-4 pr-2 font-medium w-[78px]">ID</th>
-                <th className="py-3 px-3 font-medium">Option &amp; Category</th>
-                <th className="py-3 px-3 font-medium">Published Rate / Return</th>
-                <th className="py-3 px-3 font-medium hidden md:table-cell">Minimum Entry</th>
-                <th className="py-3 px-3 font-medium hidden lg:table-cell">Tenure / Lock-in</th>
+                <th className="py-3 px-3 font-medium">Option</th>
+                <th className="py-3 px-3 font-medium">Rate</th>
+                <th className="py-3 px-3 font-medium hidden md:table-cell">Min Entry</th>
+                <th className="py-3 px-3 font-medium hidden lg:table-cell">Lock-in</th>
                 <th className="py-3 pl-3 pr-4 font-medium text-right w-[130px]">Actions</th>
               </tr>
             </thead>
@@ -696,7 +724,7 @@ export function InvestmentDatabasePanel() {
               {filteredRows.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-10 text-center text-[#8B95A5]">
-                    No options matched your search. Clear filters to see all {rawRows.length} entries.
+                    No options matched.
                   </td>
                 </tr>
               ) : (
@@ -793,18 +821,18 @@ export function InvestmentDatabasePanel() {
                               <div className="lg:col-span-7 space-y-2.5 text-xs">
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                   <div>
-                                    <div className="text-[11px] text-[#7E8898]">Minimum Entry</div>
+                                    <div className="text-[11px] text-[#7E8898]">Min Entry</div>
                                     <div className="text-[#E6ECF2] mt-0.5">{row.minEntry}</div>
                                   </div>
                                   <div>
-                                    <div className="text-[11px] text-[#7E8898]">Tenure / Lock-in</div>
+                                    <div className="text-[11px] text-[#7E8898]">Lock-in</div>
                                     <div className="text-[#E6ECF2] mt-0.5">{row.lockIn || row.tenure}</div>
                                   </div>
                                 </div>
 
                                 {row.risk && (
                                   <div>
-                                    <div className="text-[11px] text-[#7E8898]">Risk Note</div>
+                                    <div className="text-[11px] text-[#7E8898]">Risk</div>
                                     <div className="text-[#E6ECF2] mt-0.5">{row.risk}</div>
                                   </div>
                                 )}
@@ -812,7 +840,7 @@ export function InvestmentDatabasePanel() {
                                 {/* Student-specific eligibility */}
                                 {row.eligibility && persona.id === 'student' && (
                                   <div>
-                                    <div className="text-[11px] text-[#7E8898]">Student / Minor Rule</div>
+                                    <div className="text-[11px] text-[#7E8898]">Eligibility</div>
                                     <div className="text-[#E6ECF2] mt-0.5">{row.eligibility}</div>
                                   </div>
                                 )}
@@ -820,13 +848,13 @@ export function InvestmentDatabasePanel() {
                                 {/* Newly Married ownership & couple fit */}
                                 {row.ownershipNotes && (
                                   <div>
-                                    <div className="text-[11px] text-[#7E8898]">Joint / Individual Ownership</div>
+                                    <div className="text-[11px] text-[#7E8898]">Ownership</div>
                                     <div className="text-[#E6ECF2] mt-0.5">{row.ownershipNotes}</div>
                                   </div>
                                 )}
                                 {row.goalFit && (
                                   <div>
-                                    <div className="text-[11px] text-[#7E8898]">Couple Goal Fit</div>
+                                    <div className="text-[11px] text-[#7E8898]">Goal Fit</div>
                                     <div className="text-[#E6ECF2] mt-0.5">{row.goalFit}</div>
                                   </div>
                                 )}
@@ -851,13 +879,13 @@ export function InvestmentDatabasePanel() {
 
                                 {row.familyCap && (
                                   <div>
-                                    <div className="text-[11px] text-[#7E8898]">Family Cap / Limit</div>
+                                    <div className="text-[11px] text-[#7E8898]">Family Cap</div>
                                     <div className="text-[#E6ECF2] mt-0.5">{row.familyCap}</div>
                                   </div>
                                 )}
                                 {row.taxNote && (
                                   <div>
-                                    <div className="text-[11px] text-[#7E8898]">Tax Note</div>
+                                    <div className="text-[11px] text-[#7E8898]">Tax</div>
                                     <div className="text-[#E6ECF2] mt-0.5">{row.taxNote}</div>
                                   </div>
                                 )}
@@ -873,43 +901,41 @@ export function InvestmentDatabasePanel() {
                               <div className="lg:col-span-5 bg-[#0B0D11] border border-white/[0.08] rounded-lg p-4 space-y-3">
                                 <div className="flex items-center justify-between gap-2">
                                   <span className="text-xs font-semibold text-white">
-                                    Illustrative Growth ({formatINR(rowMonthly)}/mo)
+                                    {formatINR(rowMonthly)}/mo
                                   </span>
                                   <span className="font-mono tabular-nums text-[11px] text-[#00D084]">
-                                    @{rowRate}% {row.publishedRate ? '(published)' : '(example)'}
+                                    @{rowRate}% {row.publishedRate ? '(Official)' : '(Example)'}
                                   </span>
                                 </div>
                                 <div className="grid grid-cols-2 gap-2.5 font-mono tabular-nums">
                                   <div className="bg-[#121517] rounded-md p-2.5">
-                                    <div className="text-[10px] font-sans text-[#8B95A5]">1 Year</div>
-                                    <div className="text-sm font-semibold text-white mt-0.5">
+                                    <div className="text-sm font-semibold text-white">
                                       {formatINR(rowHorizons.y1)}
                                     </div>
+                                    <div className="text-[10px] font-sans text-[#8B95A5] mt-0.5">1Y</div>
                                   </div>
                                   <div className="bg-[#121517] rounded-md p-2.5">
-                                    <div className="text-[10px] font-sans text-[#8B95A5]">3 Years</div>
-                                    <div className="text-sm font-semibold text-white mt-0.5">
+                                    <div className="text-sm font-semibold text-white">
                                       {formatINR(rowHorizons.y3)}
                                     </div>
+                                    <div className="text-[10px] font-sans text-[#8B95A5] mt-0.5">3Y</div>
                                   </div>
                                   <div className="bg-[#121517] rounded-md p-2.5">
-                                    <div className="text-[10px] font-sans text-[#8B95A5]">5 Years</div>
-                                    <div className="text-sm font-semibold text-white mt-0.5">
+                                    <div className="text-sm font-semibold text-white">
                                       {formatINR(rowHorizons.y5)}
                                     </div>
+                                    <div className="text-[10px] font-sans text-[#8B95A5] mt-0.5">5Y</div>
                                   </div>
                                   <div className="bg-[#121517] rounded-md p-2.5">
-                                    <div className="text-[10px] font-sans text-[#8B95A5]">10 Years</div>
-                                    <div className="text-sm font-semibold text-[#00D084] mt-0.5">
+                                    <div className="text-sm font-semibold text-[#00D084]">
                                       {formatINR(rowHorizons.y10)}
                                     </div>
+                                    <div className="text-[10px] font-sans text-[#8B95A5] mt-0.5">10Y</div>
                                   </div>
                                 </div>
                                 <p className="text-[11px] text-[#7E8898]">
-                                  {row.publishedRate
-                                    ? 'Govt/RBI rates are reviewed periodically. Shown for educational math only.'
-                                    : 'Market-linked option — 8% is a math example, not a promised return.'}
-                                  {row.sourceId ? ` · Source ${row.sourceId}` : ''}
+                                  As of {db.snapshotDate} ·{' '}
+                                  {row.sourceId ? `Source ${row.sourceId}` : 'Illustrative math only'}
                                 </p>
                               </div>
                             </div>
@@ -930,14 +956,14 @@ export function InvestmentDatabasePanel() {
         <div className="bg-[#0B0D11] border border-white/[0.08] rounded-xl p-5 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-white">
-              Official Reference Sources ({db.sources.length})
+              Official Sources ({db.sources.length})
             </h3>
             <button
               type="button"
               onClick={() => setShowSources(false)}
               className="text-xs text-[#8B95A5] hover:text-white cursor-pointer"
             >
-              Hide
+              Hide Sources
             </button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">

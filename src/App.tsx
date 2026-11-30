@@ -27,9 +27,9 @@ function WorkspaceShell() {
       </main>
 
       <footer className="border-t border-white/[0.06] py-5 mt-8">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6E7887]">
-          <span>RupeePilot · Simple Indian Money Planner</span>
-          <span>For learning only — not SEBI-registered investment advice.</span>
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#8B95A5]">
+          <span>RupeePilot · Numbers calculated in code, not by AI.</span>
+          <span>Educational guidance, not investment advice.</span>
         </div>
       </footer>
 

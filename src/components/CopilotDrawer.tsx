@@ -144,36 +144,50 @@ export function CopilotDrawer() {
           </div>
         </div>
 
-        {/* Starter Questions */}
-        <div className="px-6 py-3.5 border-b border-white/[0.06] bg-[#0F1215]">
-          <div className="text-[11px] font-medium text-[#8B95A5] mb-2">
-            Try asking for {persona.name}
+        {/* Compact Starter Bar when chat already started */}
+        {messages.length > 0 && (
+          <div className="px-6 py-2.5 border-b border-white/[0.06] bg-[#0F1215]">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              {chips.slice(0, 3).map((chip) => (
+                <button
+                  key={chip}
+                  type="button"
+                  disabled={isTyping}
+                  onClick={() => submitQuestion(chip)}
+                  className="rp-btn shrink-0 px-2.5 py-1.5 text-[11px] font-medium text-[#D8DEE6] bg-[#171B1F] hover:bg-[#1E242B] border border-white/[0.08] hover:border-[#00D084]/40 rounded-lg disabled:opacity-50 cursor-pointer"
+                >
+                  {chip}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="flex flex-col gap-1.5">
-            {chips.map((chip) => (
-              <button
-                key={chip}
-                type="button"
-                disabled={isTyping}
-                onClick={() => submitQuestion(chip)}
-                className="text-left px-3 py-2 text-xs font-medium text-[#E6ECF2] bg-[#171B1F] hover:bg-[#1E242B] border border-white/[0.08] hover:border-[#00D084]/40 rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
-              >
-                {chip}
-              </button>
-            ))}
-          </div>
-        </div>
+        )}
 
         {/* Scrollable Multi-Turn Thread */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
           {messages.length === 0 ? (
-            <div className="py-10 text-center space-y-2">
-              <p className="text-sm font-medium text-white">
-                Ask RupeePilot about any purchase, EMI, or savings goal
-              </p>
-              <p className="text-xs text-[#8B95A5] max-w-xs mx-auto leading-relaxed">
-                Every rupee figure is calculated by our deterministic engine for your live {persona.name} budget and explained in plain English — with automatic offline fallback.
-              </p>
+            <div className="py-6 space-y-4">
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-white">
+                  Ask about any EMI, bill, or goal
+                </p>
+                <p className="text-xs text-[#8B95A5]">
+                  Numbers calculated in code, not by AI.
+                </p>
+              </div>
+              <div className="flex flex-col gap-2">
+                {chips.slice(0, 3).map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    disabled={isTyping}
+                    onClick={() => submitQuestion(chip)}
+                    className="rp-btn rp-card text-left px-3.5 py-2.5 text-xs font-medium text-[#E6ECF2] bg-[#171B1F] hover:bg-[#1E242B] border border-white/[0.08] hover:border-[#00D084]/45 rounded-lg disabled:opacity-50 cursor-pointer"
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
             </div>
           ) : (
             messages.map((msg) => {
@@ -275,7 +289,7 @@ export function CopilotDrawer() {
               maxLength={MAX_QUESTION_LEN}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask anything, e.g. Can I buy a ₹35,000 phone on no-cost EMI?"
+              placeholder="Ask e.g. Can I afford a ₹35,000 phone?"
               aria-label="Ask RupeePilot Co-Pilot"
               className="flex-1 px-3.5 py-2.5 text-sm bg-[#0B0D11] border border-white/[0.1] rounded-lg text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
             />
@@ -283,13 +297,13 @@ export function CopilotDrawer() {
               type="submit"
               disabled={!input.trim() || isTyping}
               aria-label="Send message"
-              className="p-2.5 bg-[#00D084] hover:bg-[#00B874] disabled:opacity-40 text-[#07140E] rounded-lg transition-colors cursor-pointer"
+              className="rp-btn p-2.5 bg-[#00D084] hover:bg-[#00B874] disabled:opacity-40 text-[#07140E] rounded-lg cursor-pointer"
             >
               <Send className="w-4 h-4" />
             </button>
           </div>
-          <div className="mt-2 flex items-center justify-between text-[11px] text-[#6E7887]">
-            <span>Educational only, not investment advice.</span>
+          <div className="mt-2 flex items-center justify-between text-[11px] text-[#8B95A5]">
+            <span>Educational guidance, not investment advice.</span>
             <span className="font-mono tabular-nums">
               {input.length}/{MAX_QUESTION_LEN}
             </span>
