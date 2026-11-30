@@ -527,7 +527,7 @@ export function InvestmentDatabasePanel() {
               required
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              placeholder="Option Name (e.g. SBI RD or Gold ETF)"
+              placeholder="Option Name (e.g. Post Office RD or Gold ETF)"
               className="px-3 py-2 text-xs bg-[#121517] border border-white/[0.1] rounded-lg text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
             />
             <input
@@ -609,7 +609,7 @@ export function InvestmentDatabasePanel() {
                 : 'text-[#9AA5B4] hover:text-white'
             }`}
           >
-            Child-Focused Products ({db.childProducts.length})
+            Child-Goal Govt &amp; Category Schemes ({db.childProducts.length})
           </button>
           <button
             type="button"
@@ -753,7 +753,7 @@ export function InvestmentDatabasePanel() {
                                   `Explain ${row.name} (${row.id}) in simple English for my ${persona.name} budget.`
                                 )
                               }
-                              title={`Ask Gemini about ${row.name}`}
+                              title={`Ask Co-Pilot about ${row.name}`}
                               className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#00D084] bg-[#121517] hover:bg-[#1D2329] border border-white/[0.08] rounded-md cursor-pointer"
                             >
                               <MessageSquareText className="w-3 h-3" />

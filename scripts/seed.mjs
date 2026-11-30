@@ -9,7 +9,7 @@
  *   PERSONA#<id> | EXPENSE#<date>#<id>   -> category, amount, note, date
  *
  * Usage:
- *   AWS_REGION=ap-south-1 TABLE_NAME=FinCopilot node scripts/seed.mjs
+ *   NODE_PATH=backend/node_modules AWS_REGION=ap-southeast-2 TABLE_NAME=FinCopilot node scripts/seed.mjs
  */
 
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
@@ -23,7 +23,7 @@ import {
   FAMILY_INVESTMENT_OPTIONS,
 } from '../src/data/investmentDatabase.js';
 
-const region = process.env.AWS_REGION || 'ap-south-1';
+const region = process.env.AWS_REGION || 'ap-southeast-2';
 const tableName = process.env.TABLE_NAME || 'FinCopilot';
 
 const client = new DynamoDBClient({ region });
@@ -55,6 +55,7 @@ async function seed() {
           spentSoFar: persona.spentSoFar,
           daysLeftInMonth: persona.daysLeftInMonth,
           emergencyFundSaved: persona.emergencyFundSaved,
+          fixedExpenses: persona.fixedExpenses || [],
           children: persona.children || [],
         },
       })
@@ -100,7 +101,7 @@ async function seed() {
     }
   }
 
-  // 4. Profile-Specific Investment Research Databases (Student 74, Married 69, Family 76 + 19 Child Products)
+  // 4. Profile-Specific Investment Research Databases (Student 74, Married 69, Family 76 + 10 Govt & Category Child Schemes)
   const dbGroups = [
     { profileId: 'student', skPrefix: 'OPTION', items: STUDENT_INVESTMENT_OPTIONS },
     { profileId: 'newly_married', skPrefix: 'OPTION', items: MARRIED_COUPLE_INVESTMENT_OPTIONS },

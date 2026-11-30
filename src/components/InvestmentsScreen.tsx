@@ -216,7 +216,7 @@ export function InvestmentsScreen() {
               onClick={() => openCopilotWithQuestion('Is my emergency fund enough right now?')}
               className="text-xs font-medium text-[#00D084] hover:underline whitespace-nowrap cursor-pointer"
             >
-              Ask Gemini
+              Ask Co-Pilot
             </button>
           </div>
         </div>

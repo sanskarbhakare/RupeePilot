@@ -31,6 +31,7 @@ export async function handler() {
       spentSoFar: item.spentSoFar,
       daysLeftInMonth: item.daysLeftInMonth,
       emergencyFundSaved: item.emergencyFundSaved,
+      children: Array.isArray(item.children) ? item.children : [],
     }));
 
     return jsonResponse(200, { personas });

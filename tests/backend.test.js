@@ -3,6 +3,7 @@ import {
   validatePersonaId,
   validateIncomePayload,
   validateExpensePayload,
+  validateSyncPersonaPayload,
   validateCopilotPayload,
   reconcileContextWithEngine,
   parseJsonBody,
@@ -56,6 +57,34 @@ describe('Backend Route Input Validation', () => {
     const bad = parseJsonBody('{broken json');
     expect(bad.ok).toBe(false);
     expect(bad.code).toBe('MALFORMED_JSON');
+  });
+
+  it('validates and sanitizes PUT /personas/{id} full persona sync payloads', () => {
+    expect(validateSyncPersonaPayload({ income: 200 }).ok).toBe(false);
+
+    const res = validateSyncPersonaPayload({
+      profileName: 'Aarav',
+      city: 'Pune',
+      income: 22000,
+      ratios: { needs: 0.5, wants: 0.3, invest: 0.2 },
+      riskProfile: 'Growth',
+      daysLeftInMonth: 45,
+      emergencyFundSaved: 18000,
+      spentSoFar: { needs: 5000, wants: 1500 },
+      fixedExpenses: [{ id: 'f1', name: 'Hostel', amount: 4500 }],
+      recentExpenses: [{ id: 'e1', category: 'wants', amount: 600, note: 'Books' }],
+      goals: [{ id: 'g1', name: 'Laptop', amount: 40000, dueMonth: 15, priority: 'high' }],
+      children: [{ id: 'c1', name: 'Diya', age: 8, schoolClass: 'Class 3', annualFee: 60000, monthlyCost: 3000 }],
+      customInvestments: [{ id: 'USR-1', name: 'Post Office RD', publishedRate: 6.7, defaultMonthly: 1000 }],
+    });
+
+    expect(res.ok).toBe(true);
+    expect(res.state.income).toBe(22000);
+    expect(res.state.daysLeftInMonth).toBe(31);
+    expect(res.state.goals[0].dueMonth).toBe(12);
+    expect(res.state.fixedExpenses).toHaveLength(1);
+    expect(res.state.children).toHaveLength(1);
+    expect(res.state.customInvestments).toHaveLength(1);
   });
 });
 

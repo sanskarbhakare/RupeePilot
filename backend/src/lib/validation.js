@@ -111,6 +111,136 @@ export function validateExpensePayload(body) {
 }
 
 /**
+ * Validate and sanitize PUT /personas/{id} full-profile state sync payload.
+ * Ensures every editable field from the frontend (income, ratios, bills, expenses,
+ * goals, children, risk profile, emergency fund, custom investments) is bounded & safe.
+ */
+export function validateSyncPersonaPayload(body) {
+  if (!body || typeof body !== 'object') {
+    return { ok: false, error: 'Payload must be an object.', code: 'INVALID_PAYLOAD' };
+  }
+
+  const income = Number(body.income);
+  if (!Number.isFinite(income) || income < 1000 || income > 1e8) {
+    return {
+      ok: false,
+      error: 'Income must be between ₹1,000 and ₹10,00,00,000.',
+      code: 'INVALID_INCOME',
+    };
+  }
+
+  const rawRatios = body.ratios || {};
+  const rNeeds = Number(rawRatios.needs);
+  const rWants = Number(rawRatios.wants);
+  const rInvest = Number(rawRatios.invest);
+  const ratiosValid =
+    Number.isFinite(rNeeds) &&
+    Number.isFinite(rWants) &&
+    Number.isFinite(rInvest) &&
+    rNeeds >= 0 &&
+    rWants >= 0 &&
+    rInvest >= 0 &&
+    Math.abs(rNeeds + rWants + rInvest - 1) < 0.02;
+
+  const fixedExpenses = Array.isArray(body.fixedExpenses)
+    ? body.fixedExpenses.slice(0, 50).map((e, i) => ({
+        id: String(e?.id || `fix-${i}`).slice(0, 60),
+        name: String(e?.name || 'Bill').trim().slice(0, 80) || 'Bill',
+        amount: Math.min(1e7, Math.max(0, Math.round(Number(e?.amount) || 0))),
+        category: 'needs',
+      }))
+    : [];
+
+  const recentExpenses = Array.isArray(body.recentExpenses)
+    ? body.recentExpenses.slice(0, 100).map((e, i) => ({
+        id: String(e?.id || `exp-${i}`).slice(0, 60),
+        date: String(e?.date || new Date().toISOString().slice(0, 10)).slice(0, 20),
+        category: ALLOWED_EXPENSE_CATEGORIES.includes(e?.category) ? e.category : 'wants',
+        amount: Math.min(1e7, Math.max(1, Math.round(Number(e?.amount) || 1))),
+        note: String(e?.note || 'Expense').trim().slice(0, 140) || 'Expense',
+      }))
+    : [];
+
+  const goals = Array.isArray(body.goals)
+    ? body.goals.slice(0, 40).map((g, i) => ({
+        id: String(g?.id || `goal-${i}`).slice(0, 60),
+        name: String(g?.name || 'Goal').trim().slice(0, 80) || 'Goal',
+        amount: Math.min(1e8, Math.max(1, Math.round(Number(g?.amount) || 1))),
+        dueMonth: Math.min(12, Math.max(1, Math.round(Number(g?.dueMonth) || 12))),
+        priority: ['high', 'medium', 'low'].includes(g?.priority) ? g.priority : 'high',
+      }))
+    : [];
+
+  const children = Array.isArray(body.children)
+    ? body.children.slice(0, 10).map((c, i) => ({
+        id: String(c?.id || `child-${i}`).slice(0, 60),
+        name: String(c?.name || 'Child').trim().slice(0, 60) || 'Child',
+        age: Math.min(30, Math.max(0, Math.round(Number(c?.age) || 0))),
+        schoolClass: String(c?.schoolClass || 'School').trim().slice(0, 50) || 'School',
+        annualFee: Math.min(1e7, Math.max(0, Math.round(Number(c?.annualFee) || 0))),
+        monthlyCost: Math.min(1e6, Math.max(0, Math.round(Number(c?.monthlyCost) || 0))),
+      }))
+    : [];
+
+  const customInvestments = Array.isArray(body.customInvestments)
+    ? body.customInvestments.slice(0, 40).map((item, i) => ({
+        id: String(item?.id || `USR-${i}`).slice(0, 40),
+        name: String(item?.name || 'Custom Option').trim().slice(0, 100) || 'Custom Option',
+        productType: String(item?.productType || 'Custom option').trim().slice(0, 60),
+        minEntry: String(item?.minEntry || 'Flexible').trim().slice(0, 60),
+        publishedRate:
+          item?.publishedRate !== null &&
+          item?.publishedRate !== undefined &&
+          Number.isFinite(Number(item.publishedRate))
+            ? Number(item.publishedRate)
+            : null,
+        returnFact: String(item?.returnFact || 'Market-linked').trim().slice(0, 100),
+        tenure: String(item?.tenure || 'Flexible').trim().slice(0, 60),
+        risk: String(item?.risk || 'Check scheme documents').trim().slice(0, 80),
+        notes: String(item?.notes || '').trim().slice(0, 180),
+        defaultMonthly: Math.min(1e6, Math.max(100, Math.round(Number(item?.defaultMonthly) || 1000))),
+        isCustom: true,
+      }))
+    : [];
+
+  const riskProfile = ['Conservative', 'Balanced', 'Growth'].includes(body.riskProfile)
+    ? body.riskProfile
+    : 'Balanced';
+
+  return {
+    ok: true,
+    state: {
+      profileName:
+        typeof body.profileName === 'string' && body.profileName.trim()
+          ? body.profileName.trim().slice(0, 80)
+          : undefined,
+      city:
+        typeof body.city === 'string' && body.city.trim()
+          ? body.city.trim().slice(0, 60)
+          : undefined,
+      income: Math.round(income),
+      ...(ratiosValid ? { ratios: { needs: rNeeds, wants: rWants, invest: rInvest } } : {}),
+      riskDefault: riskProfile,
+      riskProfile,
+      daysLeftInMonth: Math.min(31, Math.max(1, Math.round(Number(body.daysLeftInMonth) || 15))),
+      emergencyFundSaved: Math.min(
+        1e8,
+        Math.max(0, Math.round(Number(body.emergencyFundSaved) || 0))
+      ),
+      spentSoFar: {
+        needs: Math.min(1e7, Math.max(0, Math.round(Number(body.spentSoFar?.needs) || 0))),
+        wants: Math.min(1e7, Math.max(0, Math.round(Number(body.spentSoFar?.wants) || 0))),
+      },
+      fixedExpenses,
+      recentExpenses,
+      goals,
+      children,
+      customInvestments,
+    },
+  };
+}
+
+/**
  * Validate and sanitize POST /copilot payload:
  * - Reject questions > 500 characters or empty
  * - Strip budgetContext strictly to ALLOWED_CONTEXT_KEYS whitelist

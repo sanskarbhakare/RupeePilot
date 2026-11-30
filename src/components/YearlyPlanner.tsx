@@ -161,7 +161,7 @@ export function YearlyPlanner() {
           className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#171B1F] hover:bg-[#1E242B] border border-white/[0.08] rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
         >
           <MessageSquareText className="w-4 h-4 text-[#00D084]" />
-          <span>Ask Gemini to Explain</span>
+          <span>Ask Co-Pilot to Explain</span>
         </button>
       </div>
 
@@ -497,7 +497,7 @@ export function YearlyPlanner() {
                             }
                             className="text-xs font-medium text-[#00D084] hover:underline whitespace-nowrap cursor-pointer"
                           >
-                            Ask Gemini
+                            Ask Co-Pilot
                           </button>
                           <button
                             type="button"

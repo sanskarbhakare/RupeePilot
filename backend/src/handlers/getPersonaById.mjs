@@ -29,8 +29,8 @@ export async function handler(event) {
     }
 
     let profile = null;
-    const goals = [];
-    const expenses = [];
+    const goalItems = [];
+    const expenseItems = [];
 
     for (const item of items) {
       if (item.SK === 'PROFILE') {
@@ -43,13 +43,23 @@ export async function handler(event) {
           income: item.income,
           ratios: item.ratios,
           riskDefault: item.riskDefault,
-          riskProfile: item.riskDefault,
+          riskProfile: item.riskProfile || item.riskDefault,
           spentSoFar: item.spentSoFar,
           daysLeftInMonth: item.daysLeftInMonth,
           emergencyFundSaved: item.emergencyFundSaved,
+          children: Array.isArray(item.children) ? item.children : [],
+          ...(Array.isArray(item.fixedExpenses) ? { fixedExpenses: item.fixedExpenses } : {}),
+          ...(Array.isArray(item.customInvestments) ? { customInvestments: item.customInvestments } : {}),
+          ...(item.syncedAt ? { syncedAt: item.syncedAt } : {}),
         };
+        if (item.syncedAt && Array.isArray(item.goals)) {
+          profile._syncedGoals = item.goals;
+        }
+        if (item.syncedAt && Array.isArray(item.recentExpenses)) {
+          profile._syncedExpenses = item.recentExpenses;
+        }
       } else if (typeof item.SK === 'string' && item.SK.startsWith('GOAL#')) {
-        goals.push({
+        goalItems.push({
           id: item.id,
           name: item.name,
           amount: item.amount,
@@ -57,7 +67,7 @@ export async function handler(event) {
           priority: item.priority || 'high',
         });
       } else if (typeof item.SK === 'string' && item.SK.startsWith('EXPENSE#')) {
-        expenses.push({
+        expenseItems.push({
           id: item.id,
           date: item.date,
           category: item.category,
@@ -71,10 +81,20 @@ export async function handler(event) {
       return errorResponse(404, 'Persona profile not found.', 'PROFILE_NOT_FOUND');
     }
 
-    // Sort expenses newest first
-    expenses.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    const goals = Array.isArray(profile._syncedGoals) ? profile._syncedGoals : goalItems;
+    const expenses = Array.isArray(profile._syncedExpenses)
+      ? profile._syncedExpenses
+      : expenseItems.sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
-    return jsonResponse(200, { profile, goals, expenses });
+    delete profile._syncedGoals;
+    delete profile._syncedExpenses;
+
+    return jsonResponse(200, {
+      profile,
+      goals,
+      expenses,
+      customInvestments: Array.isArray(profile.customInvestments) ? profile.customInvestments : [],
+    });
   } catch (err) {
     console.error(JSON.stringify({ event: 'get_persona_error', message: err?.name || 'Error' }));
     return errorResponse(500, 'Failed to load persona details.', 'DB_READ_ERROR');

@@ -12,13 +12,27 @@ import {
   getInvestmentDatabaseForProfile,
 } from '../src/data/investmentDatabase.js';
 
+const FORBIDDEN_COMMERCIAL_BRANDS =
+  /\b(SBI|HDFC|Axis|ICICI|UTI|Tata|Aditya Birla|Baroda BNP|Union Mutual|LIC|Jeevan Tarun|Amritbaal|BookMyMutualFund)\b/i;
+
 describe('Profile-Specific Investment Research Databases', () => {
-  it('contains exact record counts matching the three research PDFs', () => {
+  it('contains exact category-only & government scheme record counts', () => {
     expect(RESEARCH_SNAPSHOT_DATE).toBe('28 Nov 2026');
     expect(STUDENT_INVESTMENT_OPTIONS).toHaveLength(74);
     expect(MARRIED_COUPLE_INVESTMENT_OPTIONS).toHaveLength(69);
-    expect(FAMILY_CHILD_FOCUSED_PRODUCTS).toHaveLength(19);
+    expect(FAMILY_CHILD_FOCUSED_PRODUCTS).toHaveLength(10);
     expect(FAMILY_INVESTMENT_OPTIONS).toHaveLength(76);
+  });
+
+  it('contains zero named commercial AMCs or LIC products in Family child schemes and sources', () => {
+    for (const item of FAMILY_CHILD_FOCUSED_PRODUCTS) {
+      expect(item.name).not.toMatch(FORBIDDEN_COMMERCIAL_BRANDS);
+      expect(item.provider).not.toMatch(FORBIDDEN_COMMERCIAL_BRANDS);
+    }
+    for (const src of FAMILY_SOURCES) {
+      expect(src.title).not.toMatch(FORBIDDEN_COMMERCIAL_BRANDS);
+      expect(src.publisher).not.toMatch(FORBIDDEN_COMMERCIAL_BRANDS);
+    }
   });
 
   it('has unique IDs within every dataset', () => {
@@ -32,7 +46,7 @@ describe('Profile-Specific Investment Research Databases', () => {
     checkUnique(FAMILY_INVESTMENT_OPTIONS);
   });
 
-  it('matches exact 8% illustrative corpus figures from the PDFs', () => {
+  it('matches exact 8% illustrative corpus figures', () => {
     const h1000 = computeIllustrativeHorizons(1000, 8);
     expect(h1000.y1).toBe(12533);
     expect(h1000.y3).toBe(40806);
@@ -62,7 +76,7 @@ describe('Profile-Specific Investment Research Databases', () => {
     expect(npsVatsalya?.name).toBe('NPS Vatsalya');
   });
 
-  it('returns the right database, sources, and key rules per profile', () => {
+  it('returns the right database, official sources, and key rules per profile', () => {
     const studentDb = getInvestmentDatabaseForProfile('student');
     expect(studentDb.options).toHaveLength(74);
     expect(studentDb.sources).toHaveLength(STUDENT_SOURCES.length);
@@ -75,9 +89,9 @@ describe('Profile-Specific Investment Research Databases', () => {
 
     const familyDb = getInvestmentDatabaseForProfile('family');
     expect(familyDb.options).toHaveLength(76);
-    expect(familyDb.childProducts).toHaveLength(19);
+    expect(familyDb.childProducts).toHaveLength(10);
     expect(familyDb.sources).toHaveLength(FAMILY_SOURCES.length);
-    expect(familyDb.sources).toHaveLength(25);
+    expect(familyDb.sources).toHaveLength(18);
     expect(familyDb.options.every((x) => x.child1Fit && x.child2Fit && x.child3Fit)).toBe(true);
   });
 });

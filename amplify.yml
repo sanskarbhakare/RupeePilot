@@ -3,7 +3,7 @@ frontend:
   phases:
     preBuild:
       commands:
-        - npm ci
+        - npm install --legacy-peer-deps
     build:
       commands:
         - npm run test
@@ -16,5 +16,5 @@ frontend:
     paths:
       - node_modules/**/*
 # Environment variables to configure in AWS Amplify Console -> Hosting -> Environment variables:
-#   VITE_API_URL = https://<api-id>.execute-api.ap-south-1.amazonaws.com/prod
-#   (Optional) Leave VITE_API_URL unset to deploy in pure offline Demo Mode.
+#   VITE_API_URL = https://<api-id>.execute-api.ap-southeast-2.amazonaws.com/prod
+#   (Optional) Leave VITE_API_URL unset to run with automatic offline deterministic fallback.

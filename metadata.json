@@ -1,6 +1,6 @@
 {
   "name": "RupeePilot",
-  "description": "Simple Indian personal finance planner with live editable budgets, yearly bill savings, category-only investing guides, and a Gemini AI helper.",
+  "description": "Proactive Indian personal finance co-pilot with deterministic rupee allocation, yearly bill sinking funds, category-only investing guides, and an AWS Bedrock grounded Co-Pilot.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }

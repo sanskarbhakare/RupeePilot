@@ -21,7 +21,7 @@ let bedrockClient = null;
 function getBedrockClient() {
   if (!bedrockClient) {
     bedrockClient = new BedrockRuntimeClient({
-      region: process.env.BEDROCK_REGION || process.env.AWS_REGION || 'ap-south-1',
+      region: process.env.BEDROCK_REGION || process.env.AWS_REGION || 'ap-southeast-2',
     });
   }
   return bedrockClient;

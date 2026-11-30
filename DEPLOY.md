@@ -1,45 +1,56 @@
-# RupeePilot — AWS Serverless Deployment Guide
+# RupeePilot — AWS Free-Tier Serverless Deployment Guide
 
-Deploy the entire backend with **one SAM command** in `ap-south-1` (Mumbai) with DynamoDB On-Demand, HTTP API throttling, Lambda concurrency caps, and a ₹500 monthly AWS Budgets alert.
+Deploy the entire backend with **one AWS SAM command** in `ap-southeast-2` (Sydney) with DynamoDB On-Demand, HTTP API throttling, ARM64 Node.js 20 Lambdas, Amazon Bedrock Converse, and a ₹500 monthly AWS Budgets alert.
 
 ---
 
 ## Step-by-Step Build & Verification Order
 
-### 1. Install Backend Dependencies & Verify Tests
+### 1. Install Dependencies & Verify All Unit Tests
 ```bash
 npm install
 npm run test
+npm run lint
+npm run build
 (cd backend && npm install)
 ```
 
 ### 2. Enable Amazon Bedrock Model Access
-1. Open the AWS Console in **`ap-south-1`** (or `us-east-1` if your account enables Claude Haiku there).
-2. Navigate to **Amazon Bedrock -> Model access** and request/verify access for `anthropic.claude-3-haiku-20240307-v1:0` (or pass your preferred Converse-compatible `BedrockModelId` parameter).
+1. Open the AWS Console in **`ap-southeast-2`** (Sydney).
+2. Navigate to **Amazon Bedrock -> Model access** and confirm access for `anthropic.claude-3-haiku-20240307-v1:0` or `apac.amazon.nova-micro-v1:0` (both work via the Bedrock **Converse API**).
 
-### 3. Deploy Table, HTTP API, Lambdas & ₹500 Budget Alert
+### Quick 1-Command Deploy & Seed (`ap-southeast-2`)
+After running `aws login --region ap-southeast-2 --profile <your-profile>` on your computer, you can deploy, seed DynamoDB, and smoke-test everything in one step:
+```bash
+AWS_PROFILE=<your-profile> bash scripts/deploy-aws.sh
+```
+Or follow the step-by-step commands below:
+
+### 3. Deploy DynamoDB Table, HTTP API, 6 Lambdas & ₹500 Budget Alert
 ```bash
 sam build
 sam deploy --guided
 ```
 Recommended guided prompts:
 - **Stack Name**: `rupeepilot-prod`
-- **AWS Region**: `ap-south-1`
-- **Parameter AwsRegion**: `ap-south-1`
-- **Parameter BedrockModelId**: `anthropic.claude-3-haiku-20240307-v1:0`
+- **AWS Region**: `ap-southeast-2`
+- **Parameter AwsRegion**: `ap-southeast-2`
+- **Parameter BedrockModelId**: `anthropic.claude-3-haiku-20240307-v1:0` (or `apac.amazon.nova-micro-v1:0`)
 - **Parameter AmplifyOrigin**: `https://main.<your-app-id>.amplifyapp.com`
 - **Parameter BudgetAlertEmail**: `<your-email>`
 
+> **Free Tier Note:** `template.yaml` externalizes `@aws-sdk/*` (pre-installed in the Node.js 20 Lambda runtime) for ultra-fast builds and omits `ReservedConcurrentExecutions` so deployment never fails on brand-new AWS accounts with a 10-concurrency unreserved floor. Traffic is safely capped at API Gateway (`10 req/s`, burst `20`). Every editable panel in the frontend syncs atomically to DynamoDB via `PUT /personas/{id}`.
+
 Record the `ApiBaseUrl` output from CloudFormation:
 ```bash
-export API_URL="https://<api-id>.execute-api.ap-south-1.amazonaws.com/prod"
+export API_URL="https://<api-id>.execute-api.ap-southeast-2.amazonaws.com/prod"
 ```
 
 ### 4. Seed DynamoDB (Idempotent — Safe to Run Twice)
 ```bash
-AWS_REGION=ap-south-1 TABLE_NAME=FinCopilot node scripts/seed.mjs
+NODE_PATH=backend/node_modules AWS_REGION=ap-southeast-2 TABLE_NAME=FinCopilot node scripts/seed.mjs
 ```
-Verify: run the command a second time; it overwrites the same deterministic `PK`/`SK` keys with zero duplicate rows.
+Verify: run the command a second time; it overwrites the exact same deterministic `PK`/`SK` keys with zero duplicate rows.
 
 ### 5. Verify Every Endpoint with `curl`
 
@@ -78,41 +89,22 @@ curl -s -X POST "$API_URL/copilot" \
     }
   }' | jq .
 ```
-Verify: If Bedrock is temporarily unreachable or denied, the Lambda returns HTTP `200` with `{"fallback": true, "reason": "..."}` — never a `500`.
+Verify: If Bedrock is temporarily unreachable or denied, the Lambda returns HTTP `200` with `{"fallback": true, "reason": "..."}` — never a `500`, and the frontend automatically serves the verified deterministic engine answer.
 
 ### 6. Deploy Frontend on AWS Amplify
-1. Connect this repository in **AWS Amplify Console** — it automatically reads `amplify.yml`.
-2. In **Amplify Console -> Hosting -> Environment variables**, set:
-   - `VITE_API_URL` = `https://<api-id>.execute-api.ap-south-1.amazonaws.com/prod`
-3. Trigger build and update `AmplifyOrigin` in SAM parameters if needed so CORS strictly allows your production domain.
-
----
-
-## Least-Privilege Bedrock IAM Policy (Scoped to Model ARN)
-
-Included in `template.yaml` on `CopilotFunction`:
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "BedrockConverseScopedModel",
-      "Effect": "Allow",
-      "Action": ["bedrock:InvokeModel"],
-      "Resource": "arn:aws:bedrock:ap-south-1::foundation-model/anthropic.claude-3-haiku-20240307-v1:0"
-    }
-  ]
-}
-```
+1. Push this repository to a public GitHub repo and connect it in **AWS Amplify Console** — Amplify automatically reads `amplify.yml` (`npm install`, `npm run test`, `npm run build` -> `dist/`).
+2. In **Amplify Console -> Hosting -> Environment variables**, add:
+   - `VITE_API_URL` = `https://<api-id>.execute-api.ap-southeast-2.amazonaws.com/prod`
+3. Trigger build, copy your live `https://main.<app-id>.amplifyapp.com` URL, and re-run `sam deploy` with `AmplifyOrigin` set to that exact URL for strict CORS allowlisting.
 
 ---
 
 ## Pre-Demo Checklist
-- [ ] Run `npm run test` (all unit + invariant tests green).
-- [ ] Re-run `node scripts/seed.mjs` 10 minutes before judging to reset personas to pristine seed state.
-- [ ] Warm the Co-Pilot cache once by clicking the `₹35,000 phone on no-cost EMI` starter chip on Student, Newly Married, and Family.
+- [ ] Run `npm run test && npm run lint && npm run build` (all green).
+- [ ] Re-run `NODE_PATH=backend/node_modules AWS_REGION=ap-southeast-2 TABLE_NAME=FinCopilot node scripts/seed.mjs` 10 minutes before judging to reset personas cleanly.
+- [ ] Warm the Co-Pilot cache once by clicking the `₹35,000 phone on no-cost EMI` starter chip on **Student**, **Newly Married**, and **Family** (via the Login Page / **Change Profile**).
 - [ ] Confirm the 3 distinct verdicts: **Student = Not Advisable**, **Newly Married = Comfortable**, **Family = Tight**.
-- [ ] Test toggling `DEMO_MODE` by pressing `D` three times (or opening `?demo=1`) so you have a 1-second offline safety net on stage.
+- [ ] Test pressing `D` three times (or opening `?demo=1`) to confirm instant offline deterministic failover.
 
 ## Rollback Plan
 1. **Instant Frontend Demo Safety**: Append `?demo=1` to the Amplify URL (or press `D` three times) — immediately bypasses all network calls and serves verified local engine math.
@@ -120,11 +112,11 @@ Included in `template.yaml` on `CopilotFunction`:
 
 ---
 
-## AWS Build Summary (Ready to Paste for Submission)
+## AWS Build Summary (Ready to Paste for Round 1 Submission)
 
-- **AWS Amplify Hosting**: Builds and serves the React + Vite frontend with automated CI/CD via `amplify.yml` and global CDN delivery.
-- **Amazon API Gateway (HTTP API)**: Provides low-cost, low-latency routing for the 5 REST endpoints with strict CORS allowlisting and built-in rate throttling (10 req/s, burst 20) to prevent abuse.
-- **AWS Lambda (Node.js 20, ARM64, ESM)**: Runs stateless, least-privilege handlers bundled with esbuild — reusing the exact same pure JavaScript finance engine (`src/engine/finance.js`) as the browser so server and client math never diverge. Reserved concurrency (5) bounds blast radius and cost.
-- **Amazon DynamoDB (On-Demand Single Table `FinCopilot`)**: Stores persona profiles, yearly goals, and logged expenses under a single `PK`/`SK` schema (`PERSONA#<id>`) with pay-per-request billing and zero idle cost.
-- **Amazon Bedrock (Converse API)**: Translates verified, server-recomputed JSON fact sheets into concise (<150 word), Indian-formatted explanations with a 6-second timeout, in-memory SHA-256 response cache, numeric hallucination verification, and graceful HTTP 200 fallback.
-- **Amazon CloudWatch & AWS Budgets**: Logs structured token usage and latency metrics (zero PII) and enforces a ₹500 (~$6 USD) monthly spend alert.
+- **AWS Amplify Hosting**: Automates CI/CD (`amplify.yml`: install, Vitest suite, Vite production build) and serves the React SPA over CloudFront CDN with zero server management.
+- **Amazon API Gateway (HTTP API)**: Routes 5 REST endpoints with strict Amplify origin CORS allowlisting and built-in rate throttling (10 req/s, burst 20) inside the AWS Free Tier.
+- **AWS Lambda (Node.js 20, ARM64, ESM)**: Executes stateless, least-privilege handlers bundled via `esbuild` — sharing the exact same deterministic `src/engine/finance.js` module as the browser so client and server math never diverge.
+- **Amazon DynamoDB (On-Demand Single Table `FinCopilot`)**: Stores persona profiles, yearly goals, logged expenses, and regulator-cited investment databases under a single `PK`/`SK` schema with `PAY_PER_REQUEST` billing and ₹0 idle cost.
+- **Amazon Bedrock (Converse API)**: Converts verified, server-recomputed JSON fact sheets into concise (<150-word), Indian-formatted explanations with a 6-second timeout, in-memory SHA-256 response cache, numeric hallucination verification (`src/copilot/verify.js`), and automatic HTTP 200 offline fallback.
+- **Amazon CloudWatch & AWS Budgets**: Emits structured zero-PII latency/token logs and enforces a ₹500 (~$6 USD) monthly spend alert.

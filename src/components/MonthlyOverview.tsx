@@ -498,7 +498,7 @@ export function MonthlyOverview() {
             onClick={() => openCopilotWithQuestion('Am I spending too much this month?')}
             className="px-3.5 py-2 text-xs font-semibold text-red-100 bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Ask Gemini
+            Ask Co-Pilot
           </button>
         </div>
       )}
@@ -524,7 +524,7 @@ export function MonthlyOverview() {
             onClick={() => openCopilotWithQuestion('Am I spending too much this month?')}
             className="px-3.5 py-2 text-xs font-semibold text-amber-100 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Ask Gemini
+            Ask Co-Pilot
           </button>
         </div>
       )}
@@ -717,7 +717,7 @@ export function MonthlyOverview() {
                   className="inline-flex items-center gap-1.5 text-xs font-medium text-[#00D084] hover:underline cursor-pointer"
                 >
                   <MessageSquareText className="w-3.5 h-3.5" />
-                  <span>Ask Gemini: ₹35,000 Phone</span>
+                  <span>Ask Co-Pilot: ₹35,000 Phone</span>
                 </button>
               </div>
             )}

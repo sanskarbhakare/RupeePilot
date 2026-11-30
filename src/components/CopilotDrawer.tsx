@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Send, Trash2, ChevronDown, ChevronUp, AlertCircle } from 'lucide-react';
+import { X, Send, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
 import { useFinance, ChatMessage } from '../context/FinanceContext';
 import { STARTER_CHIPS } from '../data/personas.js';
 import { formatINR } from '../engine/finance.js';
-import { askCopilot } from '../services/api.js';
+import { askCopilot, isApiConfigured } from '../services/api.js';
 import { SafeMarkdown } from './SafeMarkdown';
 
 const MAX_QUESTION_LEN = 500;
@@ -16,7 +16,7 @@ export function CopilotDrawer() {
     pendingQuestion,
     clearPendingQuestion,
     demoMode,
-    setDemoMode,
+    apiLive,
     chatHistories,
     appendChatMessage,
     clearChatHistory,
@@ -30,6 +30,7 @@ export function CopilotDrawer() {
   const messages = chatHistories[persona.id] || [];
   const chipMap = STARTER_CHIPS as Record<string, string[]>;
   const chips: string[] = chipMap[persona.id] || chipMap.student;
+  const bedrockReady = !demoMode && (apiLive || isApiConfigured());
 
   useEffect(() => {
     if (!copilotOpen) return;
@@ -51,9 +52,6 @@ export function CopilotDrawer() {
     if (!trimmed || isTyping) return;
 
     const currentPersonaId = persona.id;
-    const priorHistory = (chatHistories[currentPersonaId] || [])
-      .filter((m) => !m.isError)
-      .map((m) => ({ role: m.role, text: m.text }));
 
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
@@ -69,32 +67,17 @@ export function CopilotDrawer() {
     try {
       const result = await askCopilot(trimmed, persona, {
         demoMode: forceOffline || demoMode,
-        history: priorHistory,
       });
 
-      if (result.error) {
-        const errMsg: ChatMessage = {
-          id: `e-${Date.now()}`,
-          role: 'assistant',
-          text: result.error,
-          source: 'error',
-          isError: true,
-          factSheet: result.factSheet,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        };
-        appendChatMessage(currentPersonaId, errMsg);
-      } else {
-        const botMsg: ChatMessage = {
-          id: `a-${Date.now()}`,
-          role: 'assistant',
-          text: result.text || '',
-          source: result.source === 'gemini' ? 'gemini' : 'template',
-          model: result.model,
-          factSheet: result.factSheet,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        };
-        appendChatMessage(currentPersonaId, botMsg);
-      }
+      const botMsg: ChatMessage = {
+        id: `a-${Date.now()}`,
+        role: 'assistant',
+        text: result.text || '',
+        source: result.source === 'bedrock' ? 'bedrock' : 'template',
+        factSheet: result.factSheet,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      };
+      appendChatMessage(currentPersonaId, botMsg);
     } finally {
       setIsTyping(false);
     }
@@ -116,7 +99,7 @@ export function CopilotDrawer() {
       className="fixed inset-0 z-50 flex justify-end"
       role="dialog"
       aria-modal="true"
-      aria-label="Gemini Money Helper"
+      aria-label="RupeePilot Co-Pilot"
     >
       {/* Backdrop */}
       <div
@@ -129,12 +112,12 @@ export function CopilotDrawer() {
         {/* Drawer Header */}
         <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between gap-4">
           <div className="min-w-0">
-            <h2 className="text-base font-semibold text-white">Gemini Money Helper</h2>
+            <h2 className="text-base font-semibold text-white">RupeePilot Co-Pilot</h2>
             <div className="mt-0.5 text-xs text-[#8B95A5] truncate">
               {persona.name} ·{' '}
               <span className="font-mono tabular-nums">{formatINR(persona.income)}/mo</span> ·{' '}
-              <span className={!demoMode ? 'text-[#00D084]' : 'text-[#A0AAB8]'}>
-                {!demoMode ? 'Powered by Gemini' : 'Offline Mode'}
+              <span className={bedrockReady ? 'text-[#00D084]' : 'text-[#A0AAB8]'}>
+                {bedrockReady ? 'Amazon Bedrock (Converse)' : 'Verified Local Engine'}
               </span>
             </div>
           </div>
@@ -153,7 +136,7 @@ export function CopilotDrawer() {
             <button
               type="button"
               onClick={() => setCopilotOpen(false)}
-              aria-label="Close chat"
+              aria-label="Close Co-Pilot"
               className="p-2 text-[#8B95A5] hover:text-white rounded-lg hover:bg-white/[0.05] cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -186,10 +169,10 @@ export function CopilotDrawer() {
           {messages.length === 0 ? (
             <div className="py-10 text-center space-y-2">
               <p className="text-sm font-medium text-white">
-                Ask Gemini about any purchase, EMI, or savings goal
+                Ask RupeePilot about any purchase, EMI, or savings goal
               </p>
               <p className="text-xs text-[#8B95A5] max-w-xs mx-auto leading-relaxed">
-                Gemini reads your live {persona.name} numbers — including any edits you make to income, bills, or kids&apos; fees — and answers in simple English.
+                Every rupee figure is calculated by our deterministic engine for your live {persona.name} budget and explained in plain English — with automatic offline fallback.
               </p>
             </div>
           ) : (
@@ -207,35 +190,11 @@ export function CopilotDrawer() {
                     className={`max-w-[92%] rounded-xl px-4 py-3 ${
                       isUser
                         ? 'bg-[#00D084]/15 border border-[#00D084]/30 text-white'
-                        : msg.isError
-                          ? 'bg-red-950/35 border border-red-500/40 text-red-100'
-                          : 'bg-[#171B1F] border border-white/[0.08] text-[#E6ECF2]'
+                        : 'bg-[#171B1F] border border-white/[0.08] text-[#E6ECF2]'
                     }`}
                   >
                     {isUser ? (
                       <p className="text-[13.5px] leading-relaxed">{msg.text}</p>
-                    ) : msg.isError ? (
-                      <div className="space-y-2.5">
-                        <div className="flex items-start gap-2 text-xs leading-relaxed">
-                          <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                          <span>{msg.text}</span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setDemoMode(true);
-                            const prevUser = [...messages]
-                              .reverse()
-                              .find((m) => m.role === 'user');
-                            if (prevUser) {
-                              submitQuestion(prevUser.text, true);
-                            }
-                          }}
-                          className="text-xs font-medium text-[#00D084] hover:underline cursor-pointer"
-                        >
-                          Switch to Offline Calculator instead
-                        </button>
-                      </div>
                     ) : (
                       <SafeMarkdown content={msg.text} />
                     )}
@@ -254,7 +213,7 @@ export function CopilotDrawer() {
                             <ChevronDown className="w-3.5 h-3.5" />
                           )}
                           <span>
-                            {expanded ? 'Hide checked numbers' : 'See exact checked numbers'}
+                            {expanded ? 'Hide verified numbers' : 'See verified engine numbers'}
                           </span>
                         </button>
 
@@ -284,9 +243,7 @@ export function CopilotDrawer() {
                   <div className="mt-1 px-1 text-[10.5px] text-[#6E7887]">
                     {isUser
                       ? msg.timestamp
-                      : msg.isError
-                        ? `Notice · ${msg.timestamp}`
-                        : `${msg.source === 'gemini' ? 'Gemini AI' : 'Offline Calculator'} · ${msg.timestamp}`}
+                      : `${msg.source === 'bedrock' || msg.source === 'llm' ? 'Amazon Bedrock' : 'Verified Engine'} · ${msg.timestamp}`}
                   </div>
                 </div>
               );
@@ -296,9 +253,9 @@ export function CopilotDrawer() {
           {isTyping && (
             <div className="flex items-start">
               <div className="bg-[#171B1F] border border-white/[0.08] rounded-xl px-4 py-3 text-xs text-[#9AA5B4]">
-                {!demoMode
-                  ? `Gemini is checking your ${persona.name} budget...`
-                  : `Calculating numbers for ${persona.name}...`}
+                {bedrockReady
+                  ? `Checking your ${persona.name} budget via Amazon Bedrock...`
+                  : `Calculating verified numbers for ${persona.name}...`}
               </div>
             </div>
           )}
@@ -318,8 +275,8 @@ export function CopilotDrawer() {
               maxLength={MAX_QUESTION_LEN}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask anything, e.g. Can I buy a ₹35,000 phone?"
-              aria-label="Ask Gemini Money Helper"
+              placeholder="Ask anything, e.g. Can I buy a ₹35,000 phone on no-cost EMI?"
+              aria-label="Ask RupeePilot Co-Pilot"
               className="flex-1 px-3.5 py-2.5 text-sm bg-[#0B0D11] border border-white/[0.1] rounded-lg text-white placeholder-[#5B6472] focus:outline-none focus:border-[#00D084]"
             />
             <button
@@ -332,7 +289,7 @@ export function CopilotDrawer() {
             </button>
           </div>
           <div className="mt-2 flex items-center justify-between text-[11px] text-[#6E7887]">
-            <span>For learning only — not investment advice.</span>
+            <span>Educational only, not investment advice.</span>
             <span className="font-mono tabular-nums">
               {input.length}/{MAX_QUESTION_LEN}
             </span>

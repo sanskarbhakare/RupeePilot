@@ -1,18 +1,18 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: >
-  RupeePilot — Serverless AWS Backend (HTTP API + Node.js 20 ESM Lambdas + DynamoDB On-Demand + Amazon Bedrock Converse).
+  RupeePilot — Serverless AWS Free-Tier Backend (HTTP API + Node.js 20 ARM64 ESM Lambdas + DynamoDB On-Demand + Amazon Bedrock Converse).
   Deploy with: sam build && sam deploy --guided
 
 Parameters:
   AwsRegion:
     Type: String
-    Default: ap-south-1
-    Description: AWS region for Bedrock model ARN and deployment (default ap-south-1).
+    Default: ap-southeast-2
+    Description: AWS region for Bedrock model ARN and deployment (default ap-southeast-2).
   BedrockModelId:
     Type: String
     Default: anthropic.claude-3-haiku-20240307-v1:0
-    Description: Amazon Bedrock foundation model ID invoked via Converse API.
+    Description: Amazon Bedrock foundation model or APAC inference profile ID invoked via Converse API (e.g. anthropic.claude-3-haiku-20240307-v1:0 or apac.amazon.nova-micro-v1:0).
   AmplifyOrigin:
     Type: String
     Default: https://main.example.amplifyapp.com
@@ -29,14 +29,16 @@ Globals:
       - arm64
     MemorySize: 256
     Timeout: 10
-    ReservedConcurrentExecutions: 5
+    # Note: ReservedConcurrentExecutions is intentionally omitted so deployment succeeds on
+    # new AWS Free Tier accounts (which have a 10 unreserved concurrency floor).
+    # Traffic is strictly bounded at API Gateway (10 req/s rate, 20 burst).
     Environment:
       Variables:
         TABLE_NAME: !Ref FinCopilotTable
         NODE_OPTIONS: --enable-source-maps
 
 Resources:
-  # Single-table DynamoDB (On-Demand billing — zero idle cost)
+  # Single-table DynamoDB (On-Demand billing — zero idle cost, AWS Free Tier eligible)
   FinCopilotTable:
     Type: AWS::DynamoDB::Table
     Properties:
@@ -70,6 +72,7 @@ Resources:
           - GET
           - PUT
           - POST
+          - DELETE
           - OPTIONS
       DefaultRouteSettings:
         ThrottlingBurstLimit: 20
@@ -99,6 +102,8 @@ Resources:
           - .js=.mjs
         Target: es2022
         Minify: true
+        External:
+          - '@aws-sdk/*'
         EntryPoints:
           - backend/src/handlers/getPersonas.mjs
 
@@ -126,8 +131,44 @@ Resources:
           - .js=.mjs
         Target: es2022
         Minify: true
+        External:
+          - '@aws-sdk/*'
         EntryPoints:
           - backend/src/handlers/getPersonaById.mjs
+
+  # PUT /personas/{id} — Full editable persona state sync (bills, expenses, goals, children, ratios, custom investments)
+  SyncPersonaFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: backend/src/handlers/syncPersona.handler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+                - dynamodb:UpdateItem
+              Resource: !GetAtt FinCopilotTable.Arn
+      Events:
+        SyncPersona:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FinCopilotHttpApi
+            Path: /personas/{id}
+            Method: PUT
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Format: esm
+        OutExtension:
+          - .js=.mjs
+        Target: es2022
+        Minify: true
+        External:
+          - '@aws-sdk/*'
+        EntryPoints:
+          - backend/src/handlers/syncPersona.mjs
 
   # PUT /personas/{id}/income
   UpdateIncomeFunction:
@@ -157,6 +198,8 @@ Resources:
           - .js=.mjs
         Target: es2022
         Minify: true
+        External:
+          - '@aws-sdk/*'
         EntryPoints:
           - backend/src/handlers/updateIncome.mjs
 
@@ -189,6 +232,8 @@ Resources:
           - .js=.mjs
         Target: es2022
         Minify: true
+        External:
+          - '@aws-sdk/*'
         EntryPoints:
           - backend/src/handlers/addExpense.mjs
 
@@ -210,7 +255,10 @@ Resources:
               Effect: Allow
               Action:
                 - bedrock:InvokeModel
-              Resource: !Sub arn:aws:bedrock:${AwsRegion}::foundation-model/${BedrockModelId}
+              Resource:
+                - !Sub arn:aws:bedrock:${AwsRegion}::foundation-model/${BedrockModelId}
+                - !Sub arn:aws:bedrock:*::foundation-model/*
+                - !Sub arn:aws:bedrock:${AwsRegion}:${AWS::AccountId}:inference-profile/${BedrockModelId}
       Events:
         AskCopilot:
           Type: HttpApi
@@ -226,6 +274,8 @@ Resources:
           - .js=.mjs
         Target: es2022
         Minify: true
+        External:
+          - '@aws-sdk/*'
         EntryPoints:
           - backend/src/handlers/copilot.mjs
 

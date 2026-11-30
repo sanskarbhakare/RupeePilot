@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useMemo, useCall
 import { PERSONAS } from '../data/personas.js';
 import { editPersona } from '../data/schema.js';
 import { allocate, safeToSpend, yearlyPlan, emergencyFund } from '../engine/finance.js';
-import { loadPersonas, syncIncomeUpdate, syncAddExpense } from '../services/api.js';
+import { loadPersonas, syncPersonaState } from '../services/api.js';
 
 export type ActiveScreen = 'overview' | 'yearly' | 'investments' | 'advice';
 
@@ -33,7 +33,7 @@ export interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
   text: string;
-  source?: 'gemini' | 'llm' | 'template' | 'error';
+  source?: 'bedrock' | 'llm' | 'template' | 'error';
   model?: string;
   factSheet?: any;
   isError?: boolean;
@@ -168,18 +168,39 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
   const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
   const [chatHistories, setChatHistories] = useState<Record<string, ChatMessage[]>>({});
   const [customInvestments, setCustomInvestments] = useState<Record<string, CustomInvestmentEntry[]>>({});
+  const dirtyPersonasRef = useRef<Set<string>>(new Set());
+  const markDirty = useCallback((personaId: string) => {
+    dirtyPersonasRef.current.add(personaId);
+  }, []);
 
   useEffect(() => {
     let active = true;
-    loadPersonas().then(({ personas: loaded, live }) => {
+    loadPersonas().then(({ personas: loaded, customInvestments: loadedCustom, live }) => {
       if (!active) return;
       setPersonas(loaded.map((p) => editPersona(p, {})));
+      if (loadedCustom && Object.keys(loadedCustom).length > 0) {
+        setCustomInvestments(loadedCustom);
+      }
       setApiLive(live);
     });
     return () => {
       active = false;
     };
   }, []);
+
+  // Debounced full-state sync to AWS DynamoDB (PUT /personas/{id}) whenever user edits any field
+  useEffect(() => {
+    if (demoMode || !apiLive) return;
+    const current = personas.find((p) => p.id === activePersonaId);
+    if (!current || !dirtyPersonasRef.current.has(activePersonaId)) return;
+
+    const timer = setTimeout(() => {
+      dirtyPersonasRef.current.delete(activePersonaId);
+      syncPersonaState(activePersonaId, current, customInvestments[activePersonaId] || []);
+    }, 450);
+
+    return () => clearTimeout(timer);
+  }, [personas, customInvestments, activePersonaId, demoMode, apiLive]);
 
   // Hidden DEMO_MODE toggle: press 'D' three times within 1.2s outside text inputs
   const dPressTimestamps = useRef<number[]>([]);
@@ -205,8 +226,8 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
             const next = !prev;
             setModeToast(
               next
-                ? 'Offline Demo Mode on — using quick local answers'
-                : 'Gemini AI chat mode on'
+                ? 'Offline Demo Mode on — using verified local engine'
+                : 'AWS Bedrock live mode on (with automatic offline fallback)'
             );
             return next;
           });
@@ -283,7 +304,11 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
           if (Array.isArray(customChildren)) {
             updates.children = customChildren;
           }
-          return Object.keys(updates).length > 0 ? editPersona(p, updates) : p;
+          if (Object.keys(updates).length > 0) {
+            markDirty(safeId);
+            return editPersona(p, updates);
+          }
+          return p;
         })
       );
       setActivePersonaId(safeId);
@@ -292,7 +317,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       setEnteredApp(true);
       saveSession(true, safeId, email);
     },
-    []
+    [markDirty]
   );
 
   const exitToLanding = useCallback(() => {
@@ -321,11 +346,9 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
           return editPersona(p, { income: sanitized });
         })
       );
-      if (!demoMode && apiLive) {
-        syncIncomeUpdate(activePersonaId, sanitized);
-      }
+      markDirty(activePersonaId);
     },
-    [activePersonaId, demoMode, apiLive]
+    [activePersonaId, markDirty]
   );
 
   const updateProfileInfo = useCallback(
@@ -347,8 +370,9 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
           return editPersona(p, changes);
         })
       );
+      markDirty(activePersonaId);
     },
-    [activePersonaId]
+    [activePersonaId, markDirty]
   );
 
   const updateRatios = useCallback(
@@ -356,8 +380,9 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       setPersonas((prev) =>
         prev.map((p) => (p.id === activePersonaId ? editPersona(p, { ratios }) : p))
       );
+      markDirty(activePersonaId);
     },
-    [activePersonaId]
+    [activePersonaId, markDirty]
   );
 
   // Fixed Monthly Bills CRUD
@@ -379,8 +404,9 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
             : p
         )
       );
+      markDirty(activePersonaId);
     },
-    [activePersonaId]
+    [activePersonaId, markDirty]
   );
 
   const updateFixedExpense = useCallback(
@@ -399,8 +425,9 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
             : p
         )
       );
+      markDirty(activePersonaId);
     },
-    [activePersonaId]
+    [activePersonaId, markDirty]
   );
 
   const deleteFixedExpense = useCallback(
@@ -414,8 +441,9 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
             : p
         )
       );
+      markDirty(activePersonaId);
     },
-    [activePersonaId]
+    [activePersonaId, markDirty]
   );
 
   // Recent Spending CRUD
@@ -452,11 +480,9 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
           });
         })
       );
-      if (!demoMode && apiLive) {
-        syncAddExpense(activePersonaId, { category, amount: cleanAmt, note: cleanNote });
-      }
+      markDirty(activePersonaId);
     },
-    [activePersonaId, demoMode, apiLive]
+    [activePersonaId, markDirty]
   );
 
   const updateExpense = useCallback(
@@ -492,8 +518,9 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
           });
         })
       );
+      markDirty(activePersonaId);
     },
-    [activePersonaId]
+    [activePersonaId, markDirty]
   );
 
   const deleteExpense = useCallback(
@@ -514,8 +541,9 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
           });
         })
       );
+      markDirty(activePersonaId);
     },
-    [activePersonaId]
+    [activePersonaId, markDirty]
   );
 
   // Upcoming Spikes / Yearly Goals CRUD
@@ -553,9 +581,10 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
           p.id === activePersonaId ? editPersona(p, { goals: [...p.goals, newGoal] }) : p
         )
       );
+      markDirty(activePersonaId);
       return null;
     },
-    [activePersonaId, persona.goals, persona.income]
+    [activePersonaId, persona.goals, persona.income, markDirty]
   );
 
   const updateGoal = useCallback(
@@ -598,9 +627,10 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
             : p
         )
       );
+      markDirty(activePersonaId);
       return null;
     },
-    [activePersonaId, persona.goals, persona.income]
+    [activePersonaId, persona.goals, persona.income, markDirty]
   );
 
   const deleteGoal = useCallback(
@@ -612,8 +642,9 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
             : p
         )
       );
+      markDirty(activePersonaId);
     },
-    [activePersonaId]
+    [activePersonaId, markDirty]
   );
 
   // Children Details CRUD (for Family profile)
@@ -636,8 +667,9 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
             : p
         )
       );
+      markDirty(activePersonaId);
     },
-    [activePersonaId]
+    [activePersonaId, markDirty]
   );
 
   const updateChild = useCallback(
@@ -664,8 +696,9 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
             : p
         )
       );
+      markDirty(activePersonaId);
     },
-    [activePersonaId]
+    [activePersonaId, markDirty]
   );
 
   const deleteChild = useCallback(
@@ -679,8 +712,9 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
             : p
         )
       );
+      markDirty(activePersonaId);
     },
-    [activePersonaId]
+    [activePersonaId, markDirty]
   );
 
   const updateRiskProfile = useCallback(
@@ -688,8 +722,9 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       setPersonas((prev) =>
         prev.map((p) => (p.id === activePersonaId ? editPersona(p, { riskProfile: risk }) : p))
       );
+      markDirty(activePersonaId);
     },
-    [activePersonaId]
+    [activePersonaId, markDirty]
   );
 
   const updateEmergencySaved = useCallback(
@@ -698,8 +733,9 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       setPersonas((prev) =>
         prev.map((p) => (p.id === activePersonaId ? editPersona(p, { emergencyFundSaved: clean }) : p))
       );
+      markDirty(activePersonaId);
     },
-    [activePersonaId]
+    [activePersonaId, markDirty]
   );
 
   const resetActivePersona = useCallback(() => {
@@ -708,7 +744,8 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
     setPersonas((prev) =>
       prev.map((p) => (p.id === activePersonaId ? editPersona(seed, {}) : p))
     );
-  }, [activePersonaId]);
+    markDirty(activePersonaId);
+  }, [activePersonaId, markDirty]);
 
   const openCopilotWithQuestion = useCallback((q: string) => {
     setPendingQuestion(q);
@@ -759,8 +796,9 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         ...prev,
         [activePersonaId]: [item, ...(prev[activePersonaId] || [])],
       }));
+      markDirty(activePersonaId);
     },
-    [activePersonaId]
+    [activePersonaId, markDirty]
   );
 
   const deleteCustomInvestment = useCallback(
@@ -769,8 +807,9 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         ...prev,
         [activePersonaId]: (prev[activePersonaId] || []).filter((item) => item.id !== id),
       }));
+      markDirty(activePersonaId);
     },
-    [activePersonaId]
+    [activePersonaId, markDirty]
   );
 
   const value = useMemo(
